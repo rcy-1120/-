@@ -1,0 +1,18 @@
+Radix Lab v2.0 desktop layout audit
+Environment: Windows, Python 3.10.3, Tk 8.6, DPI awareness=system aware
+Metric: min(board_container_height - required_height, center_inner_height - required_height); negative would mean clipped content.
+
+=== 1360x860 (actual 1360x860) ===
+hex_integer: steps=5 min_board_margin=49 min_inner_margin=49 clipped_steps=0
+binary_fraction: steps=11 min_board_margin=49 min_inner_margin=49 clipped_steps=0
+hex_fraction: steps=11 min_board_margin=49 min_inner_margin=49 clipped_steps=0
+truncating: steps=19 min_board_margin=20 min_inner_margin=20 clipped_steps=0
+
+=== 1280x840 (actual 1280x840) ===
+hex_integer: steps=5 min_board_margin=29 min_inner_margin=29 clipped_steps=0
+binary_fraction: steps=11 min_board_margin=29 min_inner_margin=29 clipped_steps=0
+hex_fraction: steps=11 min_board_margin=29 min_inner_margin=29 clipped_steps=0
+truncating: steps=19 min_board_margin=0 min_inner_margin=0 clipped_steps=0
+
+TOTAL_STEPS_AUDITED=92 CLIPPED_STEPS=0
+RESULT=LAYOUT_AUDIT_OK

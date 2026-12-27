@@ -1,0 +1,5 @@
+# 运行环境：Python 3.10+，仅使用标准库（tkinter 随 Windows / 官方 Python 安装提供）。
+# 桌面版、报告导出、CLI、题库与测试均没有第三方 pip 运行依赖。
+# 可选开发工具：
+#   - Pillow：仅 scripts/capture_screenshots.py 截取桌面截图；
+#   - Node.js 20+：仅 web/tests/*.test.js 与 web/build_single.py --check 的网页测试/构建检查。

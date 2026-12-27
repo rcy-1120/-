@@ -1,0 +1,6 @@
+id,input,source_base,target_base,precision,expected_result
+B01,10.5,10,2,12,1010.1
+B02,255,10,16,12,FF
+B03,A.8,16,2,12,1010.1
+B04,0.1,10,2,8,0.00011001
+B05,-101.01,2,10,12,-5.25

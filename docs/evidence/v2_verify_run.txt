@@ -1,0 +1,143 @@
+SELF_CHECK_OK input=10.5 base=10->2 result=1010.1 steps=11 state=ready
+test_all_base_pairs_for_representative_integers (test_acceptance.AcceptanceTests) ... ok
+test_all_base_pairs_for_small_fractions (test_acceptance.AcceptanceTests) ... ok
+test_invalid_inputs_never_return_partial_result (test_acceptance.AcceptanceTests) ... ok
+test_known_teaching_cases (test_acceptance.AcceptanceTests) ... ok
+test_precision_contract_at_lower_and_upper_bounds (test_acceptance.AcceptanceTests) ... ok
+test_result_can_be_reparsed_in_target_base (test_acceptance.AcceptanceTests) ... ok
+test_sign_round_trip_across_bases (test_acceptance.AcceptanceTests) ... ok
+test_step_sequence_reconstructs_exact_result (test_acceptance.AcceptanceTests) ... ok
+test_convert_markdown_and_json_to_files (test_cli.CliConvertTests) ... ok
+test_invalid_conversion_returns_nonzero_with_stable_code (test_cli.CliConvertTests) ... ok
+test_version_and_default_text_conversion (test_cli.CliConvertTests) ... ok
+test_batch_csv_writes_individual_and_combined_reports (test_cli.CliDataTests) ... ok
+test_batch_json_supports_json_reports_and_detects_mismatch (test_cli.CliDataTests) ... ok
+test_check_examples_reports_mismatch (test_cli.CliDataTests) ... ok
+test_check_examples_validates_all_classroom_cases (test_cli.CliDataTests) ... ok
+test_invalid_json_input_returns_usage_or_data_error (test_cli.CliPracticeTests) ... ok
+test_practice_without_output_streams_worksheet_and_answers (test_cli.CliPracticeTests) ... ok
+test_practice_writes_student_and_teacher_versions (test_cli.CliPracticeTests) ... ok
+test_non_terminating_values_stay_exact_fractions (test_converter.FormatFractionTests) ... ok
+test_terminating_values_use_plain_decimal (test_converter.FormatFractionTests) ... ok
+test_base_three_fraction_formats_exact_fraction_in_steps (test_converter.FractionConversionTests) ... ok
+test_decimal_10_point_5_to_binary_combines_both_parts (test_converter.FractionConversionTests) ... ok
+test_half_decimal_to_binary_starts_with_zero_integer (test_converter.FractionConversionTests) ... ok
+test_hex_digits_are_annotated_in_step_expressions (test_converter.FractionConversionTests) ... ok
+test_hex_fraction_to_binary_uses_exact_rational_arithmetic (test_converter.FractionConversionTests) ... ok
+test_non_terminating_fraction_is_marked_as_truncated_approximation (test_converter.FractionConversionTests) ... ok
+test_decimal_10_to_binary_keeps_remainders_in_reverse_order (test_converter.IntegerConversionTests) ... ok
+test_decimal_255_to_hex_uses_uppercase_digits (test_converter.IntegerConversionTests) ... ok
+test_zero_integer_produces_one_explicit_zero_step (test_converter.IntegerConversionTests) ... ok
+test_maximum_digit_count_is_accepted (test_converter.SignAndNormalizationTests) ... ok
+test_negative_number_keeps_sign_and_verifies_magnitude (test_converter.SignAndNormalizationTests) ... ok
+test_outer_spaces_plus_sign_leading_zeros_and_trailing_zero_normalize (test_converter.SignAndNormalizationTests) ... ok
+test_parse_number_exposes_canonical_value (test_converter.SignAndNormalizationTests) ... ok
+test_trailing_radix_point_is_allowed (test_converter.SignAndNormalizationTests) ... ok
+test_zero_with_negative_sign_is_canonicalized_to_positive_zero (test_converter.SignAndNormalizationTests) ... ok
+test_empty_and_sign_only_inputs (test_converter.ValidationTests) ... ok
+test_invalid_bases (test_converter.ValidationTests) ... ok
+test_invalid_character (test_converter.ValidationTests) ... ok
+test_invalid_digit_for_source_base (test_converter.ValidationTests) ... ok
+test_invalid_precision (test_converter.ValidationTests) ... ok
+test_multiple_radix_points (test_converter.ValidationTests) ... ok
+test_parse_number_validates_source_base_first (test_converter.ValidationTests) ... ok
+test_sign_must_only_appear_at_the_start (test_converter.ValidationTests) ... ok
+test_too_many_digits (test_converter.ValidationTests) ... ok
+test_csv_batch_examples_match_converter (test_examples.ClassroomExamplesTests) ... ok
+test_generated_demo_report_and_classroom_resources_are_not_stale (test_examples.ClassroomExamplesTests) ... ok
+test_json_examples_match_converter_on_every_contract_field (test_examples.ClassroomExamplesTests) ... ok
+test_self_check_cli_returns_zero_and_prints_marker (test_integration.IntegrationTests) ... ok
+test_self_check_function_exercises_default_scene (test_integration.IntegrationTests) ... ok
+test_different_seed_changes_at_least_one_exercise (test_practice.PracticeGenerationTests) ... ok
+test_every_generated_item_matches_converter_across_seeds (test_practice.PracticeGenerationTests) ... ok
+test_generate_rejects_invalid_count_seed_and_level (test_practice.PracticeGenerationTests) ... ok
+test_same_seed_is_reproducible_and_levels_are_balanced (test_practice.PracticeGenerationTests) ... ok
+test_single_level_aliases_produce_only_requested_level (test_practice.PracticeGenerationTests) ... ok
+test_grade_handles_exact_approximate_negative_and_zero (test_practice.PracticeGradingTests) ... ok
+test_normalization_accepts_tolerant_but_equivalent_answers (test_practice.PracticeGradingTests) ... ok
+test_answer_key_contains_every_answer_and_teaching_notes (test_practice.WorksheetRenderingTests) ... ok
+test_rendering_rejects_empty_item_sequences (test_practice.WorksheetRenderingTests) ... ok
+test_student_worksheet_is_printable_and_contains_no_answer_key (test_practice.WorksheetRenderingTests) ... ok
+test_release_archive_is_complete_reproducible_and_clean (test_release_tool.ReleaseToolTests) ... ok
+test_approximate_markdown_warns_and_never_claims_exactness (test_report.MarkdownReportTests) ... ok
+test_exact_markdown_contains_summary_all_steps_and_conclusion (test_report.MarkdownReportTests) ... ok
+test_negative_markdown_keeps_sign_and_sign_explanation (test_report.MarkdownReportTests) ... ok
+test_zero_fraction_has_only_applicable_groups (test_report.MarkdownReportTests) ... ok
+test_exact_result_serializes_to_json_safe_structured_report (test_report.ReportDictTests) ... ok
+test_truncated_result_exposes_exact_difference_and_flag (test_report.ReportDictTests) ... ok
+test_unknown_report_format_is_rejected (test_report.ReportFileTests) ... ok
+test_write_report_supports_markdown_json_and_text (test_report.ReportFileTests) ... ok
+test_go_to_accepts_any_valid_zero_based_index (test_step_state.StepStateTests) ... ok
+test_go_to_rejects_invalid_indexes (test_step_state.StepStateTests) ... ok
+test_initial_state_is_at_first_step (test_step_state.StepStateTests) ... ok
+test_next_moves_forward_and_stops_at_last_step (test_step_state.StepStateTests) ... ok
+test_previous_moves_back_and_stops_at_first_step (test_step_state.StepStateTests) ... ok
+test_reset_returns_to_first_step (test_step_state.StepStateTests) ... ok
+test_single_step_has_nowhere_to_move (test_step_state.StepStateTests) ... ok
+test_total_steps_must_be_positive_integer (test_step_state.StepStateTests) ... ok
+test_button_invoke_uses_the_same_navigation_path (test_ui_smoke.UiSmokeTests) ... ok
+test_clear_then_valid_conversion_recovers_full_ui (test_ui_smoke.UiSmokeTests) ... ok
+test_copy_result_copies_display_text_including_approximation_mark (test_ui_smoke.UiSmokeTests) ... ok
+test_default_scene_is_converted_and_presented (test_ui_smoke.UiSmokeTests) ... ok
+test_display_expression_breaks_only_at_semantic_boundaries (test_ui_smoke.UiSmokeTests) ... ok
+test_error_recovery_collapses_inline_error_and_restores_scope_card (test_ui_smoke.UiSmokeTests) ... ok
+test_example_button_request_populates_controls (test_ui_smoke.UiSmokeTests) ... ok
+test_export_dialog_supports_success_and_cancel (test_ui_smoke.UiSmokeTests) ... ok
+test_export_markdown_writes_complete_report_and_updates_status (test_ui_smoke.UiSmokeTests) ... ok
+test_invalid_input_shows_message_and_clears_step_state (test_ui_smoke.UiSmokeTests) ... ok
+test_long_verification_sum_wraps_at_terms_and_never_overflows (test_ui_smoke.UiSmokeTests) ... ok
+test_navigation_updates_step_labels_and_button_states (test_ui_smoke.UiSmokeTests) ... ok
+test_play_toggle_starts_and_stops_without_waiting (test_ui_smoke.UiSmokeTests) ... ok
+test_reaching_last_step_stops_playback (test_ui_smoke.UiSmokeTests) ... ok
+test_result_tools_disable_for_clear_and_invalid_states (test_ui_smoke.UiSmokeTests) ... ok
+test_truncated_conversion_exposes_approximation_banner (test_ui_smoke.UiSmokeTests) ... ok
+test_committed_single_file_bundle_matches_modular_sources (test_web_bundle.WebBundleTests) ... ok
+test_modular_html_wires_scripts_buttons_and_accessible_status (test_web_bundle.WebBundleTests) ... ok
+test_single_file_is_self_contained_and_contains_report_features (test_web_bundle.WebBundleTests) ... ok
+
+----------------------------------------------------------------------
+Ran 95 tests in 4.585s
+
+OK
+can't open file for write !
+
+OK   T01: 1010.1（11 步）
+OK   T02: FF（5 步）
+OK   T03: 1010.1（11 步）
+OK   T04: ≈ 0.00011001（19 步）
+OK   T05: -1010.1（11 步）
+OK   T06: 0（3 步）
+OK   T07: 21.4（7 步）
+OK   T08: 5.25（7 步）
+OK   T09: 0（3 步）
+OK   T10: 31.9375（13 步）
+OK   T11: ≈ 0.333333（15 步）
+OK   T12: 1FF（7 步）
+OK   T13: 4294967295（21 步）
+OK   T14: ≈ 0.1012101210（23 步）
+EXAMPLES_OK count=14
+WEB_BUNDLE_OK 进位制转换步骤演示器.html (87,353 bytes)
+ok 1 - formatFraction handles finite decimals and repeating rationals
+ok 2 - 10 decimal to binary reverses remainders
+ok 3 - 10.5 decimal to binary produces 11 replayable steps
+ok 4 - 255 decimal to hex uses uppercase A-F note
+ok 5 - hex fraction to binary stays exact
+ok 6 - hex fraction digit 15 is annotated as F
+ok 7 - zero gets an explicit integer_zero step
+ok 8 - non-terminating fraction is marked truncated with exact difference
+ok 9 - negative values keep sign and verify magnitude
+ok 10 - normalization handles whitespace, plus, leading zeros and -0
+ok 11 - precision bounds 1 and 20 work
+ok 12 - invalid inputs throw stable error codes
+ok 13 - all base pairs pass independent round-trip checks
+ok 14 - fraction round-trip all base pairs stays within truncation bound
+
+14 tests passed
+ok 1 - Markdown report includes summary and every step for an exact conversion
+ok 2 - truncated report keeps the approximation warning and exact difference
+ok 3 - negative conversion reports preserve sign and verification wording
+ok 4 - share link round-trips input, bases, precision and current step
+ok 5 - share parser reads fragments, queries and rejects malformed states
+ok 6 - report filename is deterministic and path-safe
+6 tests passed
+verify_exit=0

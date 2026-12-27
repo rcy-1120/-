@@ -1,0 +1,49 @@
+[clean] copied project to C:\Users\ASUS\AppData\Local\Temp\dsh-E87gZm\radix-lab-clean-e994762a55544cf093d5a886c4ba8e19\radix-lab (without .git, dist and caches)
+[clean] runtime dependencies: Python 3.10+ standard library only
+[clean] optional web tests: Node.js 20+
+SELF_CHECK_OK input=10.5 base=10->2 result=1010.1 steps=11 state=ready
+----------------------------------------------------------------------
+Ran 95 tests in 4.098s
+
+OK
+OK   T01: 1010.1（11 步）
+OK   T02: FF（5 步）
+OK   T03: 1010.1（11 步）
+OK   T04: ≈ 0.00011001（19 步）
+OK   T05: -1010.1（11 步）
+OK   T06: 0（3 步）
+OK   T07: 21.4（7 步）
+OK   T08: 5.25（7 步）
+OK   T09: 0（3 步）
+OK   T10: 31.9375（13 步）
+OK   T11: ≈ 0.333333（15 步）
+OK   T12: 1FF（7 步）
+OK   T13: 4294967295（21 步）
+OK   T14: ≈ 0.1012101210（23 步）
+EXAMPLES_OK count=14
+WEB_BUNDLE_OK 进位制转换步骤演示器.html (87,353 bytes)
+ok 1 - formatFraction handles finite decimals and repeating rationals
+ok 2 - 10 decimal to binary reverses remainders
+ok 3 - 10.5 decimal to binary produces 11 replayable steps
+ok 4 - 255 decimal to hex uses uppercase A-F note
+ok 5 - hex fraction to binary stays exact
+ok 6 - hex fraction digit 15 is annotated as F
+ok 7 - zero gets an explicit integer_zero step
+ok 8 - non-terminating fraction is marked truncated with exact difference
+ok 9 - negative values keep sign and verify magnitude
+ok 10 - normalization handles whitespace, plus, leading zeros and -0
+ok 11 - precision bounds 1 and 20 work
+ok 12 - invalid inputs throw stable error codes
+ok 13 - all base pairs pass independent round-trip checks
+ok 14 - fraction round-trip all base pairs stays within truncation bound
+
+14 tests passed
+ok 1 - Markdown report includes summary and every step for an exact conversion
+ok 2 - truncated report keeps the approximation warning and exact difference
+ok 3 - negative conversion reports preserve sign and verification wording
+ok 4 - share link round-trips input, bases, precision and current step
+ok 5 - share parser reads fragments, queries and rejects malformed states
+ok 6 - report filename is deterministic and path-safe
+6 tests passed
+[clean] CLEAN_RUN_OK
+clean_exit=0

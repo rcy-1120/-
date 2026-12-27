@@ -1,0 +1,67 @@
+name: Radix Lab CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install Tk and virtual display (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk xvfb
+      - name: Self-check without main loop (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python -X utf8 main.py --self-check
+      - name: Self-check without main loop (Windows)
+        if: runner.os == 'Windows'
+        run: python -X utf8 main.py --self-check
+      - name: Full Python test suite (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python -X utf8 -m unittest discover -s tests -v
+      - name: Full Python test suite (Windows)
+        if: runner.os == 'Windows'
+        run: python -X utf8 -m unittest discover -s tests -v
+      - name: Validate classroom examples
+        run: python -X utf8 tools/radix_cli.py check-examples examples/classroom_cases.json
+
+  web:
+    name: Web modules and offline bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Core algorithm tests
+        run: node web/tests/core.test.js
+      - name: Report and share-link tests
+        run: node web/tests/report.test.js
+      - name: Check JavaScript syntax
+        run: |
+          node --check web/core.js
+          node --check web/report.js
+          node --check web/app.js
+      - name: Check single-file bundle is current
+        run: python -X utf8 web/build_single.py --check

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102A38">
+  <meta name="description" content="进位制转换步骤演示器：把除基取余、乘基取整和按权展开验算一步步摊开。">
+  <title>进位制转换 · 步骤演示器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23102A38'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='Consolas,monospace' font-size='24' font-weight='700' fill='%2373D4C3'%3E10%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span>10</span><i>→</i><span>2</span></div>
+        <div class="brand-copy">
+          <p class="kicker">RADIX LAB <span>/</span> 进位制</p>
+          <h1>进位制转换 · 步骤演示器</h1>
+          <p class="subtitle">把每一次 ÷ 基数 和 × 基数 摊开来看，让结果有迹可循。</p>
+        </div>
+      </div>
+      <div class="header-badges" aria-label="演示器特性">
+        <span class="header-badge">2–16 进制</span>
+        <span class="header-badge">整数 + 小数 + 负数</span>
+        <span class="header-badge badge-live"><i aria-hidden="true"></i>纯前端 · 离线可用</span>
+      </div>
+    </div>
+  </header>
+
+  <noscript>
+    <p class="noscript-note">这个演示器需要启用 JavaScript 才能进行分步演算。</p>
+  </noscript>
+
+  <main class="workspace">
+    <!-- 01 输入与设置 -->
+    <section class="card input-card" aria-labelledby="inputHeading">
+      <p class="eyebrow">01&nbsp;&nbsp;输入与设置</p>
+      <h2 id="inputHeading">给出一个数，选好方向</h2>
+      <p class="section-desc">输入数值，选择进制，开始演示。</p>
+
+      <form id="converterForm" novalidate>
+        <div class="base-grid">
+          <div class="field">
+            <label class="field-label" for="sourceBase">源进制</label>
+            <select id="sourceBase" aria-label="源进制"></select>
+          </div>
+          <div class="base-arrow" aria-hidden="true">→</div>
+          <div class="field">
+            <label class="field-label" for="targetBase">目标进制</label>
+            <select id="targetBase" aria-label="目标进制"></select>
+          </div>
+        </div>
+
+        <div class="field number-field">
+          <label class="field-label" for="numberInput">待转换的数 <span>· 最多 32 位数字</span></label>
+          <input id="numberInput" name="number" type="text" inputmode="text" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" value="10.5" aria-describedby="numberHint">
+          <span id="numberHint" class="sr-only">支持正负号、小数点和字母 A 到 F，最多 32 位数字。</span>
+        </div>
+
+        <div id="errorBox" class="error-box" role="alert" hidden>
+          <span class="error-mark" aria-hidden="true">!</span>
+          <span id="errorText"></span>
+        </div>
+
+        <div class="precision-row">
+          <label for="precisionInput">小数最大位数 <span>1–20</span></label>
+          <input id="precisionInput" type="number" inputmode="numeric" min="1" max="20" step="1" value="12" aria-label="小数最大位数">
+        </div>
+
+        <div class="action-row">
+          <button id="convertButton" class="btn btn-primary" type="submit">开始演示</button>
+          <button id="clearButton" class="btn btn-ghost" type="button">清空</button>
+        </div>
+      </form>
+
+      <div class="examples-block">
+        <p class="mini-heading">快速示例</p>
+        <div class="example-grid">
+          <button class="example-btn" type="button" data-example="hex_integer">255 → 十六进制</button>
+          <button class="example-btn" type="button" data-example="binary_fraction">10.5 → 二进制</button>
+          <button class="example-btn" type="button" data-example="hex_fraction">A.8 → 二进制</button>
+          <button class="example-btn" type="button" data-example="truncating">0.1 → 二进制</button>
+        </div>
+      </div>
+
+      <div id="scopeNote" class="scope-note">
+        <p class="scope-title"><span aria-hidden="true"></span>演示范围</p>
+        <p>范围：2–16 进制 · 负数 · A–F · 32 位内</p>
+        <p>精度：小数上限 20 位，超出即近似</p>
+      </div>
+    </section>
+
+    <!-- 02 分步演算 -->
+    <section class="card step-card" aria-labelledby="stepHeading">
+      <p class="eyebrow">02&nbsp;&nbsp;分步演算</p>
+      <h2 id="stepHeading">每一步，都有据可查</h2>
+      <p class="section-desc">像老师板书一样，把商、余数与取整过程依次摊开。</p>
+
+      <div class="stage-strip" role="group" aria-label="演算阶段">
+        <button class="stage-pill" data-stage="integer" type="button">
+          <span class="pill-title">① 整数部分</span>
+          <span class="pill-sub" id="pillSubInteger">除基取余</span>
+        </button>
+        <button class="stage-pill" data-stage="fraction" type="button">
+          <span class="pill-title">② 小数部分</span>
+          <span class="pill-sub" id="pillSubFraction">乘基取整</span>
+        </button>
+        <button class="stage-pill" data-stage="verify" type="button">
+          <span class="pill-title">③ 按权展开</span>
+          <span class="pill-sub" id="pillSubVerify">验算</span>
+        </button>
+      </div>
+
+      <div class="progress-meta">
+        <span id="stepCounter" class="step-counter">第 1 / 11 步</span>
+        <span id="progressPercent" class="progress-percent">9%</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="步骤进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="9" id="progressTrack">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div id="formulaPanel" class="formula-panel" data-stage="neutral" aria-live="polite">
+        <div class="formula-head">
+          <strong id="stepTitle" class="formula-title">第 1 次除基</strong>
+          <span id="stageBadge" class="stage-badge">整数 · 除基取余</span>
+        </div>
+        <div id="expression" class="expression">10 ÷ 2 = 5 …… 余 0</div>
+        <p id="explanation" class="explanation">余数 0（数字 0）是整数部分从低到高的第 1 位，对应位权 2^0。全部除完后，余数要从下往上读取。</p>
+      </div>
+
+      <div id="board" class="board" data-stage="integer" aria-live="polite"></div>
+
+      <div class="controls" role="group" aria-label="步骤控制">
+        <button id="prevButton" class="control-btn" type="button" title="上一步（←）"><span aria-hidden="true">←</span> 上一步</button>
+        <button id="nextButton" class="control-btn primary" type="button" title="下一步（→）">下一步 <span aria-hidden="true">→</span></button>
+        <button id="playButton" class="control-btn" type="button" title="自动播放（空格）"><span id="playIcon" aria-hidden="true">▶</span><span id="playLabel">自动播放</span></button>
+        <button id="resetButton" class="control-btn" type="button" title="回到第一步">↺ 重置</button>
+      </div>
+      <p class="key-hint">快捷键：<kbd>←</kbd> / <kbd>→</kbd> 翻步 · <kbd>空格</kbd> 播放 / 暂停 · <kbd>Home</kbd> / <kbd>End</kbd> 首尾</p>
+    </section>
+
+    <!-- 03 结果与验算 -->
+    <aside class="card result-card" aria-labelledby="resultHeading">
+      <p class="eyebrow">03&nbsp;&nbsp;结果与验算</p>
+      <h2 id="resultHeading">答案与每一步对得上</h2>
+
+      <p class="result-caption">转换结果</p>
+      <div id="resultValue" class="result-value size-xl" aria-live="polite">1010.1</div>
+      <div id="truncatedBadge" class="truncated-badge" hidden>
+        <span aria-hidden="true">≈</span> <span id="truncatedText">近似结果</span>
+      </div>
+
+      <p id="directionText" class="direction-text">10 · 十进制 10.5&nbsp;&nbsp; → &nbsp;&nbsp;二进制</p>
+
+      <div class="stats" aria-label="结果统计">
+        <div class="stat">
+          <div id="integerCount" class="stat-value">4</div>
+          <div class="stat-label">整数位</div>
+        </div>
+        <div class="stat">
+          <div id="fractionCount" class="stat-value">1</div>
+          <div class="stat-label">小数位</div>
+        </div>
+        <div class="stat">
+          <div id="totalSteps" class="stat-value">11</div>
+          <div class="stat-label">总步数</div>
+        </div>
+      </div>
+
+      <div id="verifyPanel" class="verify-panel" data-state="ok">
+        <p class="verify-title">按权展开验算</p>
+        <p id="verifyStatus" class="verify-status">✓ 验算通过</p>
+        <p id="verifyDetail" class="verify-detail">与原数精确一致：按权展开求和 = 10.5，等于原数绝对值 10.5。</p>
+      </div>
+
+      <div class="legend" aria-label="阶段颜色图例">
+        <span class="legend-label">颜色</span>
+        <span class="legend-item"><i class="swatch swatch-integer"></i>整数取余</span>
+        <span class="legend-item"><i class="swatch swatch-fraction"></i>小数取整</span>
+        <span class="legend-item"><i class="swatch swatch-verify"></i>按权验算</span>
+      </div>
+      <p class="reading-tip">口诀：整数余数从下往上读，小数位从上往下读。</p>
+      <div class="result-actions" role="group" aria-label="结果与报告工具">
+        <button id="copyResultButton" class="tool-btn" type="button" title="复制当前转换结果">复制结果</button>
+        <button id="copyReportButton" class="tool-btn" type="button" title="复制完整 Markdown 演算报告">复制报告</button>
+        <button id="exportReportButton" class="tool-btn" type="button" title="下载 Markdown 报告">导出报告</button>
+        <button id="shareButton" class="tool-btn tool-btn-accent" type="button" title="复制包含当前步骤的分享链接">分享本步</button>
+      </div>
+      <p id="actionStatus" class="action-status" role="status" aria-live="polite"></p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <p>纯前端运行 · 无第三方依赖 · 数据只留在本页</p>
+    <p>整数用“除基取余、余数逆序” · 小数用“乘基取整、整数位顺序” · 最后按权展开验算</p>
+  </footer>
+
+  <script src="core.js"></script>
+  <script src="report.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

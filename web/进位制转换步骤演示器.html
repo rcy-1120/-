@@ -1,0 +1,3110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102A38">
+  <meta name="description" content="进位制转换步骤演示器：把除基取余、乘基取整和按权展开验算一步步摊开。">
+  <title>进位制转换 · 步骤演示器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23102A38'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='Consolas,monospace' font-size='24' font-weight='700' fill='%2373D4C3'%3E10%3C/text%3E%3C/svg%3E">
+  <style>
+:root {
+  --bg: #f2eee5;
+  --bg-deep: #ebe5d9;
+  --surface: #ffffff;
+  --surface-soft: #f6f3ec;
+  --ink: #152e3d;
+  --ink-soft: #3c4f5a;
+  --muted: #68767e;
+  --line: #e2dccf;
+  --line-soft: #ece7dd;
+  --header: #102a38;
+  --header-two: #123748;
+  --accent: #0e766e;
+  --accent-hover: #0a5f59;
+  --accent-soft: #e7f5ef;
+  --mint: #73d4c3;
+  --amber: #b35c16;
+  --amber-bg: #fff3df;
+  --violet: #5948b3;
+  --violet-bg: #efecfb;
+  --danger: #b42318;
+  --danger-bg: #fdeDEA;
+  --sans: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  --mono: "Cascadia Mono", "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --shadow: 0 18px 44px rgba(21, 46, 61, 0.08), 0 2px 6px rgba(21, 46, 61, 0.04);
+  --radius-card: 22px;
+  --radius-sm: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 7% 4%, rgba(115, 212, 195, 0.17), transparent 27rem),
+    radial-gradient(circle at 93% 17%, rgba(240, 180, 115, 0.16), transparent 26rem),
+    linear-gradient(180deg, #f5f1e9 0%, var(--bg) 42%, #efeadf 100%);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ambient {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(10px);
+  opacity: 0.55;
+  z-index: 0;
+}
+
+.ambient-one {
+  width: 24rem;
+  height: 24rem;
+  left: -10rem;
+  bottom: -10rem;
+  background: radial-gradient(circle, rgba(14, 118, 110, 0.16), transparent 68%);
+}
+
+.ambient-two {
+  width: 26rem;
+  height: 26rem;
+  right: -9rem;
+  bottom: -12rem;
+  background: radial-gradient(circle, rgba(179, 92, 22, 0.12), transparent 68%);
+}
+
+/* Header --------------------------------------------------------------- */
+.site-header {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  background:
+    radial-gradient(circle at 88% -40%, rgba(115, 212, 195, 0.25), transparent 28rem),
+    linear-gradient(118deg, #0c2431 0%, var(--header) 45%, #123b4c 100%);
+  overflow: hidden;
+}
+
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(90deg, transparent 0%, black 45%, black 100%);
+  pointer-events: none;
+}
+
+.header-inner {
+  position: relative;
+  z-index: 1;
+  width: min(1480px, 100%);
+  margin: 0 auto;
+  padding: 24px 28px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-width: 0;
+}
+
+.logo {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 2px;
+  padding: 0 7px;
+  color: #eafffa;
+  background: linear-gradient(145deg, rgba(115, 212, 195, 0.32), rgba(14, 118, 110, 0.3));
+  border: 1px solid rgba(156, 236, 222, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 28px rgba(0, 0, 0, 0.22);
+  font: 700 13px var(--mono);
+  letter-spacing: -0.4px;
+}
+
+.logo i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--mint);
+  font-size: 15px;
+}
+
+.brand-copy {
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0 0 3px;
+  color: var(--mint);
+  font: 700 11px var(--sans);
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.kicker span {
+  opacity: 0.55;
+  margin: 0 2px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(25px, 2.5vw, 32px);
+  line-height: 1.22;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: #bdd0d8;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+}
+
+.header-badges {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  color: #ddebf0;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+.badge-live {
+  color: #eafffa;
+  background: rgba(115, 212, 195, 0.12);
+  border-color: rgba(115, 212, 195, 0.3);
+}
+
+.badge-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 4px rgba(115, 212, 195, 0.14);
+}
+
+/* Main layout ---------------------------------------------------------- */
+.noscript-note {
+  max-width: 900px;
+  margin: 18px auto 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid #f1bdb7;
+  text-align: center;
+}
+
+.workspace {
+  position: relative;
+  z-index: 1;
+  width: min(1480px, 100%);
+  margin: 20px auto 0;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 350px minmax(0, 1fr) 360px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+  padding: 22px;
+  border-radius: var(--radius-card);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(224, 217, 204, 0.9);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 23px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.section-desc {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* Input card ----------------------------------------------------------- */
+.input-card form {
+  margin-top: 17px;
+}
+
+.base-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 8px;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field-label {
+  display: block;
+  margin: 0 0 6px;
+  color: #637178;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.field-label span {
+  color: #8a959a;
+  font-weight: 500;
+}
+
+.base-arrow {
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0 2px;
+  color: #94a0a5;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+select {
+  width: 100%;
+  height: 44px;
+  padding: 0 32px 0 12px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230E766E' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+select:hover {
+  border-color: #c9c0b0;
+  background-color: #fefdfb;
+}
+
+select:focus-visible,
+input:focus-visible,
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(14, 118, 110, 0.16);
+  border-color: var(--accent);
+}
+
+.number-field {
+  margin-top: 14px;
+}
+
+#numberInput {
+  width: 100%;
+  height: 58px;
+  padding: 0 14px;
+  color: var(--ink);
+  background: #fdfcfa;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  font: 700 26px/1.2 var(--mono);
+  letter-spacing: 0.5px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+#numberInput:hover {
+  border-color: #cfc5b4;
+}
+
+#numberInput:focus {
+  background: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(14, 118, 110, 0.13);
+}
+
+#numberInput[aria-invalid="true"] {
+  border-color: var(--danger);
+  background: #fffaf9;
+  box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.1);
+}
+
+.error-box {
+  margin-top: 9px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid #f1bdb7;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.error-mark {
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--danger);
+  font: 800 12px var(--mono);
+}
+
+.precision-row {
+  margin-top: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #42545e;
+  font-size: 13px;
+}
+
+.precision-row label span {
+  color: #8a959a;
+  font-size: 12px;
+}
+
+#precisionInput {
+  width: 72px;
+  height: 38px;
+  padding: 0 8px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 700 15px var(--mono);
+  text-align: center;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+#precisionInput:hover {
+  border-color: #c9c0b0;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.btn {
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  color: #fff;
+  background: linear-gradient(180deg, #119187 0%, var(--accent) 55%, #0c6a63 100%);
+  border-color: #0c6a63;
+  box-shadow: 0 9px 18px rgba(14, 118, 110, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(180deg, #0f857c 0%, var(--accent-hover) 100%);
+  box-shadow: 0 11px 22px rgba(14, 118, 110, 0.28);
+}
+
+.btn-ghost {
+  color: var(--ink);
+  background: #fff;
+  border-color: #d6cec0;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-soft);
+  border-color: #c9bfaf;
+}
+
+.examples-block {
+  margin-top: 17px;
+}
+
+.mini-heading {
+  margin: 0 0 7px;
+  color: #748087;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.example-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.example-btn {
+  min-height: 38px;
+  padding: 7px 8px;
+  color: #294556;
+  background: var(--surface-soft);
+  border: 1px solid #e0d8ca;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
+}
+
+.example-btn:hover {
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+  border-color: #b9e0d3;
+  transform: translateY(-1px);
+}
+
+.scope-note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  color: #52626b;
+  background: var(--surface-soft);
+  border: 1px solid #e7e1d5;
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.scope-note p {
+  margin: 0;
+}
+
+.scope-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 2px !important;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.scope-title span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(14, 118, 110, 0.12);
+}
+
+/* Step card ------------------------------------------------------------ */
+.step-card {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-stage="integer"] {
+  --stage-accent: #0e766e;
+  --stage-bg: #e7f5ef;
+  --stage-border: #b9e0d3;
+  --stage-ink: #0c6558;
+  --stage-shadow: rgba(14, 118, 110, 0.24);
+}
+
+[data-stage="fraction"] {
+  --stage-accent: #b35c16;
+  --stage-bg: #fff3df;
+  --stage-border: #eed3a6;
+  --stage-ink: #92500f;
+  --stage-shadow: rgba(179, 92, 22, 0.22);
+}
+
+[data-stage="verify"] {
+  --stage-accent: #5948b3;
+  --stage-bg: #efecfb;
+  --stage-border: #d4ccf2;
+  --stage-ink: #4b3d9d;
+  --stage-shadow: rgba(89, 72, 179, 0.22);
+}
+
+[data-stage="neutral"] {
+  --stage-accent: #53636c;
+  --stage-bg: #f6f3ec;
+  --stage-border: #e2dccf;
+  --stage-ink: #53636c;
+  --stage-shadow: rgba(83, 99, 108, 0.16);
+}
+
+.stage-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 17px;
+}
+
+.stage-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 7px 6px;
+  color: #748087;
+  background: #f5f1e8;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.stage-pill:hover:not(:disabled):not(.active) {
+  background: #eee9df;
+  color: #43545d;
+  transform: translateY(-1px);
+}
+
+.stage-pill:disabled {
+  cursor: default;
+}
+
+.stage-pill.active {
+  color: #fff;
+  background: var(--stage-accent);
+  box-shadow: 0 9px 18px var(--stage-shadow);
+}
+
+.pill-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.pill-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 0.86;
+}
+
+.progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.step-counter {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.progress-percent {
+  color: var(--accent);
+  font: 700 13px var(--mono);
+}
+
+.progress-track {
+  height: 8px;
+  margin-top: 7px;
+  overflow: hidden;
+  background: #ebe5da;
+  border-radius: 999px;
+}
+
+.progress-fill {
+  width: 9%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0e766e 0%, #16a394 100%);
+  transition: width 0.28s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.formula-panel {
+  margin-top: 13px;
+  padding: 17px 18px 16px;
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
+  border-radius: 18px;
+  transition: background-color 0.24s ease, border-color 0.24s ease;
+}
+
+.formula-panel.animate {
+  animation: panel-in 0.24s ease both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0.55;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.formula-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.formula-title {
+  color: var(--stage-ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.stage-badge {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  color: #fff;
+  background: var(--stage-accent);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: background-color 0.24s ease;
+}
+
+.expression {
+  margin: 12px 0 8px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: clamp(21px, 2.25vw, 28px);
+  font-weight: 700;
+  line-height: 1.48;
+  letter-spacing: 0.1px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.explanation {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.68;
+}
+
+.board {
+  flex: 1;
+  min-height: 140px;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.board-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #42545e;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.board-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 5px;
+  height: 19px;
+  border-radius: 3px;
+  background: var(--stage-accent);
+}
+
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.digit-chip {
+  width: 34px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
+  border-radius: 9px;
+  font: 700 18px var(--mono);
+  transition: transform 0.16s ease, background-color 0.2s ease, color 0.2s ease;
+  animation: chip-in 0.22s ease both;
+}
+
+.digit-chip.active {
+  color: #fff;
+  background: var(--stage-accent);
+  border-color: var(--stage-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 14px var(--stage-shadow);
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.board-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.62;
+}
+
+.board-hint.strong {
+  color: var(--stage-accent);
+  font-weight: 700;
+}
+
+.verify-total-box {
+  margin-top: 10px;
+  padding: 11px 15px 13px;
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
+  border-radius: 14px;
+}
+
+.verify-total-label {
+  margin: 0;
+  color: var(--stage-accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.verify-total-value {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font: 700 25px/1.35 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.empty-board {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+  background: var(--surface-soft);
+  border: 1px dashed #dcd4c5;
+  border-radius: 16px;
+}
+
+.empty-board-title {
+  margin: 0 0 4px;
+  color: #51636c;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.empty-board-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 17px;
+}
+
+.control-btn {
+  min-height: 43px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 6px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #d6cec0;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+}
+
+.control-btn:hover:not(:disabled) {
+  background: #faf7f1;
+  border-color: #c7bcab;
+  transform: translateY(-1px);
+}
+
+.control-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.control-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.control-btn.primary {
+  color: #fff;
+  background: linear-gradient(180deg, #119187 0%, var(--accent) 60%, #0c6a63 100%);
+  border-color: #0c6a63;
+  box-shadow: 0 7px 15px rgba(14, 118, 110, 0.2);
+}
+
+.control-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #0f857c 0%, var(--accent-hover) 100%);
+  border-color: var(--accent-hover);
+  color: #fff;
+}
+
+.control-btn.primary:disabled {
+  color: #f0f7f6;
+  background: #9dc5c0;
+  border-color: #9dc5c0;
+  opacity: 0.8;
+}
+
+.key-hint {
+  margin: 11px 0 0;
+  color: #889398;
+  font-size: 11.5px;
+  text-align: center;
+  line-height: 1.7;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 5px;
+  color: #4c5c64;
+  background: #f8f5ef;
+  border: 1px solid #ded6c8;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: 600 10.5px var(--mono);
+  line-height: 1.45;
+}
+
+/* Result card ---------------------------------------------------------- */
+.result-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.result-caption {
+  margin: 15px 0 1px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.result-value {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.2px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: font-size 0.2s ease;
+}
+
+.result-value.size-xl { font-size: 44px; }
+.result-value.size-lg { font-size: 37px; }
+.result-value.size-md { font-size: 31px; }
+.result-value.size-sm { font-size: 25px; }
+.result-value.size-xs { font-size: 19px; }
+
+.truncated-badge {
+  margin-top: 8px;
+  padding: 8px 11px;
+  color: var(--amber);
+  background: var(--amber-bg);
+  border: 1px solid #f0d4a6;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.direction-text {
+  margin: 9px 0 0;
+  color: #53626a;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.stat {
+  padding: 9px 4px 8px;
+  text-align: center;
+  background: var(--surface-soft);
+  border: 1px solid #eee9df;
+  border-radius: 12px;
+}
+
+.stat-value {
+  color: var(--ink);
+  font: 700 23px/1.25 var(--mono);
+}
+
+.stat-label {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.verify-panel {
+  margin-top: 14px;
+  padding: 13px 15px 14px;
+  background: var(--surface-soft);
+  border: 1px solid #e7e1d5;
+  border-radius: 16px;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.verify-panel[data-state="ok"] {
+  background: var(--accent-soft);
+  border-color: #b9e0d3;
+}
+
+.verify-panel[data-state="approx"] {
+  background: var(--amber-bg);
+  border-color: #eed3a6;
+}
+
+.verify-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.verify-status {
+  margin: 3px 0 0;
+  color: #53636c;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.verify-panel[data-state="ok"] .verify-status { color: #0c6b61; }
+.verify-panel[data-state="approx"] .verify-status { color: var(--amber); }
+
+.verify-detail {
+  margin: 4px 0 0;
+  color: #4e5d65;
+  font-size: 12.5px;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+
+.verify-panel[data-state="approx"] .verify-detail {
+  color: #6c4a21;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 11px;
+  margin-top: 14px;
+  color: #56666e;
+  font-size: 11.5px;
+}
+
+.legend-label {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.swatch-integer { background: #0e766e; }
+.swatch-fraction { background: #b35c16; }
+.swatch-verify { background: #5948b3; }
+
+.reading-tip {
+  margin: 11px 0 0;
+  color: #0c6b61;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.tool-btn {
+  min-height: 34px;
+  padding: 7px 9px;
+  border: 1px solid #d8cfc0;
+  border-radius: 10px;
+  color: #294556;
+  background: #fbfaf6;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+}
+
+.tool-btn:hover:not(:disabled) {
+  background: var(--surface-soft);
+  border-color: #c6bcab;
+}
+
+.tool-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.tool-btn-accent {
+  color: #fff;
+  background: linear-gradient(180deg, #119187 0%, var(--accent) 60%, #0c6a63 100%);
+  border-color: #0c6a63;
+}
+
+.tool-btn-accent:hover:not(:disabled) {
+  background: linear-gradient(180deg, #0f857c 0%, var(--accent-hover) 100%);
+  border-color: var(--accent-hover);
+}
+
+.tool-btn:focus-visible {
+  outline: 3px solid rgba(14, 118, 110, 0.24);
+  outline-offset: 2px;
+}
+
+.tool-btn:disabled {
+  color: #98a1a4;
+  background: #f3f1eb;
+  border-color: #e5dfd4;
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.action-status {
+  min-height: 1.6em;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.action-status[data-kind="ok"] {
+  color: #0c6b61;
+}
+
+.action-status[data-kind="error"] {
+  color: var(--danger);
+}
+
+/* Footer --------------------------------------------------------------- */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  width: min(1480px, 100%);
+  margin: 14px auto 0;
+  padding: 0 28px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  color: #7a858a;
+  font-size: 11.5px;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* Responsive ----------------------------------------------------------- */
+@media (max-width: 1260px) {
+  .workspace {
+    grid-template-columns: 330px minmax(0, 1fr);
+  }
+
+  .result-card {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .result-card > .eyebrow,
+  .result-card > h2,
+  .result-card > .result-caption,
+  .result-card > .result-value,
+  .result-card > .truncated-badge,
+  .result-card > .direction-text,
+  .result-card > .stats {
+    grid-column: 1;
+  }
+
+  .result-card > .verify-panel {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    margin-top: 10px;
+  }
+
+  .result-card > .legend {
+    grid-column: 2;
+    grid-row: 5;
+    margin-top: 13px;
+  }
+
+  .result-card > .reading-tip {
+    grid-column: 2;
+    grid-row: 6;
+    margin-top: 2px;
+  }
+
+  .result-card > .result-actions {
+    grid-column: 2;
+    grid-row: 7;
+    margin-top: 10px;
+  }
+
+  .result-card > .action-status {
+    grid-column: 2;
+    grid-row: 8;
+  }
+}
+
+@media (max-width: 900px) {
+  .header-inner {
+    padding: 20px 18px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .header-badges {
+    justify-content: flex-start;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 14px;
+    padding: 0 14px;
+    gap: 13px;
+  }
+
+  .card {
+    padding: 19px 17px;
+    border-radius: 19px;
+  }
+
+  .result-card {
+    display: flex;
+    grid-column: auto;
+  }
+
+  .result-card > .verify-panel,
+  .result-card > .legend,
+  .result-card > .reading-tip,
+  .result-card > .result-actions,
+  .result-card > .action-status {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .result-card > .verify-panel {
+    margin-top: 14px;
+  }
+
+  .result-card > .legend {
+    margin-top: 14px;
+  }
+
+  .result-card > .reading-tip {
+    margin-top: 11px;
+  }
+
+  .result-card > .result-actions {
+    margin-top: 13px;
+  }
+
+  .site-footer {
+    padding: 0 18px 18px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 11px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+  }
+
+  .header-badge {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+
+  .card h2 {
+    font-size: 21px;
+  }
+
+  .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .expression {
+    font-size: 20px;
+  }
+
+  .formula-panel {
+    padding: 15px 14px;
+  }
+
+  .stage-pill {
+    min-height: 50px;
+  }
+
+  .pill-title { font-size: 11.5px; }
+  .pill-sub { font-size: 10.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span>10</span><i>→</i><span>2</span></div>
+        <div class="brand-copy">
+          <p class="kicker">RADIX LAB <span>/</span> 进位制</p>
+          <h1>进位制转换 · 步骤演示器</h1>
+          <p class="subtitle">把每一次 ÷ 基数 和 × 基数 摊开来看，让结果有迹可循。</p>
+        </div>
+      </div>
+      <div class="header-badges" aria-label="演示器特性">
+        <span class="header-badge">2–16 进制</span>
+        <span class="header-badge">整数 + 小数 + 负数</span>
+        <span class="header-badge badge-live"><i aria-hidden="true"></i>纯前端 · 离线可用</span>
+      </div>
+    </div>
+  </header>
+
+  <noscript>
+    <p class="noscript-note">这个演示器需要启用 JavaScript 才能进行分步演算。</p>
+  </noscript>
+
+  <main class="workspace">
+    <!-- 01 输入与设置 -->
+    <section class="card input-card" aria-labelledby="inputHeading">
+      <p class="eyebrow">01&nbsp;&nbsp;输入与设置</p>
+      <h2 id="inputHeading">给出一个数，选好方向</h2>
+      <p class="section-desc">输入数值，选择进制，开始演示。</p>
+
+      <form id="converterForm" novalidate>
+        <div class="base-grid">
+          <div class="field">
+            <label class="field-label" for="sourceBase">源进制</label>
+            <select id="sourceBase" aria-label="源进制"></select>
+          </div>
+          <div class="base-arrow" aria-hidden="true">→</div>
+          <div class="field">
+            <label class="field-label" for="targetBase">目标进制</label>
+            <select id="targetBase" aria-label="目标进制"></select>
+          </div>
+        </div>
+
+        <div class="field number-field">
+          <label class="field-label" for="numberInput">待转换的数 <span>· 最多 32 位数字</span></label>
+          <input id="numberInput" name="number" type="text" inputmode="text" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" value="10.5" aria-describedby="numberHint">
+          <span id="numberHint" class="sr-only">支持正负号、小数点和字母 A 到 F，最多 32 位数字。</span>
+        </div>
+
+        <div id="errorBox" class="error-box" role="alert" hidden>
+          <span class="error-mark" aria-hidden="true">!</span>
+          <span id="errorText"></span>
+        </div>
+
+        <div class="precision-row">
+          <label for="precisionInput">小数最大位数 <span>1–20</span></label>
+          <input id="precisionInput" type="number" inputmode="numeric" min="1" max="20" step="1" value="12" aria-label="小数最大位数">
+        </div>
+
+        <div class="action-row">
+          <button id="convertButton" class="btn btn-primary" type="submit">开始演示</button>
+          <button id="clearButton" class="btn btn-ghost" type="button">清空</button>
+        </div>
+      </form>
+
+      <div class="examples-block">
+        <p class="mini-heading">快速示例</p>
+        <div class="example-grid">
+          <button class="example-btn" type="button" data-example="hex_integer">255 → 十六进制</button>
+          <button class="example-btn" type="button" data-example="binary_fraction">10.5 → 二进制</button>
+          <button class="example-btn" type="button" data-example="hex_fraction">A.8 → 二进制</button>
+          <button class="example-btn" type="button" data-example="truncating">0.1 → 二进制</button>
+        </div>
+      </div>
+
+      <div id="scopeNote" class="scope-note">
+        <p class="scope-title"><span aria-hidden="true"></span>演示范围</p>
+        <p>范围：2–16 进制 · 负数 · A–F · 32 位内</p>
+        <p>精度：小数上限 20 位，超出即近似</p>
+      </div>
+    </section>
+
+    <!-- 02 分步演算 -->
+    <section class="card step-card" aria-labelledby="stepHeading">
+      <p class="eyebrow">02&nbsp;&nbsp;分步演算</p>
+      <h2 id="stepHeading">每一步，都有据可查</h2>
+      <p class="section-desc">像老师板书一样，把商、余数与取整过程依次摊开。</p>
+
+      <div class="stage-strip" role="group" aria-label="演算阶段">
+        <button class="stage-pill" data-stage="integer" type="button">
+          <span class="pill-title">① 整数部分</span>
+          <span class="pill-sub" id="pillSubInteger">除基取余</span>
+        </button>
+        <button class="stage-pill" data-stage="fraction" type="button">
+          <span class="pill-title">② 小数部分</span>
+          <span class="pill-sub" id="pillSubFraction">乘基取整</span>
+        </button>
+        <button class="stage-pill" data-stage="verify" type="button">
+          <span class="pill-title">③ 按权展开</span>
+          <span class="pill-sub" id="pillSubVerify">验算</span>
+        </button>
+      </div>
+
+      <div class="progress-meta">
+        <span id="stepCounter" class="step-counter">第 1 / 11 步</span>
+        <span id="progressPercent" class="progress-percent">9%</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="步骤进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="9" id="progressTrack">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div id="formulaPanel" class="formula-panel" data-stage="neutral" aria-live="polite">
+        <div class="formula-head">
+          <strong id="stepTitle" class="formula-title">第 1 次除基</strong>
+          <span id="stageBadge" class="stage-badge">整数 · 除基取余</span>
+        </div>
+        <div id="expression" class="expression">10 ÷ 2 = 5 …… 余 0</div>
+        <p id="explanation" class="explanation">余数 0（数字 0）是整数部分从低到高的第 1 位，对应位权 2^0。全部除完后，余数要从下往上读取。</p>
+      </div>
+
+      <div id="board" class="board" data-stage="integer" aria-live="polite"></div>
+
+      <div class="controls" role="group" aria-label="步骤控制">
+        <button id="prevButton" class="control-btn" type="button" title="上一步（←）"><span aria-hidden="true">←</span> 上一步</button>
+        <button id="nextButton" class="control-btn primary" type="button" title="下一步（→）">下一步 <span aria-hidden="true">→</span></button>
+        <button id="playButton" class="control-btn" type="button" title="自动播放（空格）"><span id="playIcon" aria-hidden="true">▶</span><span id="playLabel">自动播放</span></button>
+        <button id="resetButton" class="control-btn" type="button" title="回到第一步">↺ 重置</button>
+      </div>
+      <p class="key-hint">快捷键：<kbd>←</kbd> / <kbd>→</kbd> 翻步 · <kbd>空格</kbd> 播放 / 暂停 · <kbd>Home</kbd> / <kbd>End</kbd> 首尾</p>
+    </section>
+
+    <!-- 03 结果与验算 -->
+    <aside class="card result-card" aria-labelledby="resultHeading">
+      <p class="eyebrow">03&nbsp;&nbsp;结果与验算</p>
+      <h2 id="resultHeading">答案与每一步对得上</h2>
+
+      <p class="result-caption">转换结果</p>
+      <div id="resultValue" class="result-value size-xl" aria-live="polite">1010.1</div>
+      <div id="truncatedBadge" class="truncated-badge" hidden>
+        <span aria-hidden="true">≈</span> <span id="truncatedText">近似结果</span>
+      </div>
+
+      <p id="directionText" class="direction-text">10 · 十进制 10.5&nbsp;&nbsp; → &nbsp;&nbsp;二进制</p>
+
+      <div class="stats" aria-label="结果统计">
+        <div class="stat">
+          <div id="integerCount" class="stat-value">4</div>
+          <div class="stat-label">整数位</div>
+        </div>
+        <div class="stat">
+          <div id="fractionCount" class="stat-value">1</div>
+          <div class="stat-label">小数位</div>
+        </div>
+        <div class="stat">
+          <div id="totalSteps" class="stat-value">11</div>
+          <div class="stat-label">总步数</div>
+        </div>
+      </div>
+
+      <div id="verifyPanel" class="verify-panel" data-state="ok">
+        <p class="verify-title">按权展开验算</p>
+        <p id="verifyStatus" class="verify-status">✓ 验算通过</p>
+        <p id="verifyDetail" class="verify-detail">与原数精确一致：按权展开求和 = 10.5，等于原数绝对值 10.5。</p>
+      </div>
+
+      <div class="legend" aria-label="阶段颜色图例">
+        <span class="legend-label">颜色</span>
+        <span class="legend-item"><i class="swatch swatch-integer"></i>整数取余</span>
+        <span class="legend-item"><i class="swatch swatch-fraction"></i>小数取整</span>
+        <span class="legend-item"><i class="swatch swatch-verify"></i>按权验算</span>
+      </div>
+      <p class="reading-tip">口诀：整数余数从下往上读，小数位从上往下读。</p>
+      <div class="result-actions" role="group" aria-label="结果与报告工具">
+        <button id="copyResultButton" class="tool-btn" type="button" title="复制当前转换结果">复制结果</button>
+        <button id="copyReportButton" class="tool-btn" type="button" title="复制完整 Markdown 演算报告">复制报告</button>
+        <button id="exportReportButton" class="tool-btn" type="button" title="下载 Markdown 报告">导出报告</button>
+        <button id="shareButton" class="tool-btn tool-btn-accent" type="button" title="复制包含当前步骤的分享链接">分享本步</button>
+      </div>
+      <p id="actionStatus" class="action-status" role="status" aria-live="polite"></p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <p>纯前端运行 · 无第三方依赖 · 数据只留在本页</p>
+    <p>整数用“除基取余、余数逆序” · 小数用“乘基取整、整数位顺序” · 最后按权展开验算</p>
+  </footer>
+
+  <script>
+/* Pure radix-conversion core for the web demonstrator.
+ * Works in browsers (window.RadixCore) and Node (module.exports).
+ * All arithmetic is exact: BigInt integers + normalized rational numbers.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.RadixCore = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const DIGITS = '0123456789ABCDEF';
+  const MIN_BASE = 2;
+  const MAX_BASE = 16;
+  const MAX_INPUT_DIGITS = 32;
+  const MIN_PRECISION = 1;
+  const MAX_PRECISION_LIMIT = 20;
+  const DEFAULT_PRECISION = 12;
+
+  const absBig = (n) => (n < 0n ? -n : n);
+
+  function gcd(a, b) {
+    a = absBig(a);
+    b = absBig(b);
+    while (b !== 0n) {
+      const t = a % b;
+      a = b;
+      b = t;
+    }
+    return a;
+  }
+
+  class Frac {
+    constructor(n, d = 1n) {
+      n = typeof n === 'bigint' ? n : BigInt(n);
+      d = typeof d === 'bigint' ? d : BigInt(d);
+      if (d === 0n) throw new RangeError('Denominator cannot be zero.');
+      if (d < 0n) {
+        n = -n;
+        d = -d;
+      }
+      const g = gcd(n, d) || 1n;
+      this.n = n / g;
+      this.d = d / g;
+    }
+
+    static fromInt(value) {
+      return new Frac(typeof value === 'bigint' ? value : BigInt(value), 1n);
+    }
+
+    add(other) {
+      other = asFrac(other);
+      return new Frac(this.n * other.d + other.n * this.d, this.d * other.d);
+    }
+
+    sub(other) {
+      other = asFrac(other);
+      return new Frac(this.n * other.d - other.n * this.d, this.d * other.d);
+    }
+
+    mul(other) {
+      other = asFrac(other);
+      return new Frac(this.n * other.n, this.d * other.d);
+    }
+
+    abs() {
+      return new Frac(absBig(this.n), this.d);
+    }
+
+    isZero() {
+      return this.n === 0n;
+    }
+
+    equals(other) {
+      other = asFrac(other);
+      return this.n === other.n && this.d === other.d;
+    }
+
+    compare(other) {
+      other = asFrac(other);
+      const left = this.n * other.d;
+      const right = other.n * this.d;
+      return left < right ? -1 : left > right ? 1 : 0;
+    }
+
+    lt(other) {
+      return this.compare(other) < 0;
+    }
+  }
+
+  function asFrac(value) {
+    return value instanceof Frac
+      ? value
+      : Frac.fromInt(typeof value === 'bigint' ? value : BigInt(value));
+  }
+
+  class ConversionError extends Error {
+    constructor(code, message, field = 'input') {
+      super(message);
+      this.name = 'ConversionError';
+      this.code = code;
+      this.message = message;
+      this.field = field;
+    }
+  }
+
+  function checkBase(base, field) {
+    const label = { source_base: '源进制', target_base: '目标进制' }[field] || '进制';
+    if (typeof base !== 'number' || !Number.isInteger(base) || base < MIN_BASE || base > MAX_BASE) {
+      throw new ConversionError(
+        'BASE_OUT_OF_RANGE',
+        `${label}必须是 ${MIN_BASE} 到 ${MAX_BASE} 之间的整数。`,
+        field
+      );
+    }
+    return base;
+  }
+
+  function checkPrecision(maxPrecision) {
+    if (
+      typeof maxPrecision !== 'number' ||
+      !Number.isInteger(maxPrecision) ||
+      maxPrecision < MIN_PRECISION ||
+      maxPrecision > MAX_PRECISION_LIMIT
+    ) {
+      throw new ConversionError(
+        'PRECISION_OUT_OF_RANGE',
+        `最大小数位数必须是 ${MIN_PRECISION} 到 ${MAX_PRECISION_LIMIT} 之间的整数。`,
+        'max_precision'
+      );
+    }
+    return maxPrecision;
+  }
+
+  /** Format exact rational: finite decimal if possible, else a/b. */
+  function formatFraction(value) {
+    value = asFrac(value);
+    if (value.isZero()) return '0';
+    const sign = value.n < 0n ? '-' : '';
+    const numerator = absBig(value.n);
+    const denominator = value.d;
+    if (denominator === 1n) return sign + numerator.toString();
+
+    let rest = denominator;
+    let twos = 0;
+    let fives = 0;
+    while (rest % 2n === 0n) {
+      rest /= 2n;
+      twos += 1;
+    }
+    while (rest % 5n === 0n) {
+      rest /= 5n;
+      fives += 1;
+    }
+    if (rest !== 1n) return `${sign}${numerator}/${denominator}`;
+
+    const places = Math.max(twos, fives);
+    const scale = 10n ** BigInt(places);
+    const scaled = numerator * (scale / denominator);
+    const text = scaled.toString().padStart(places + 1, '0');
+    const integerPart = text.slice(0, text.length - places);
+    const fractionPart = text.slice(-places).replace(/0+$/, '');
+    return fractionPart ? `${sign}${integerPart}.${fractionPart}` : sign + integerPart;
+  }
+
+  function parseNumber(raw, base) {
+    base = checkBase(base, 'source_base');
+    if (typeof raw !== 'string') {
+      throw new ConversionError('INVALID_INPUT', '输入必须是文本。', 'input');
+    }
+
+    const original = raw;
+    let text = raw.trim().toUpperCase();
+    if (!text) throw new ConversionError('EMPTY_INPUT', '请输入要转换的数。', 'input');
+
+    let isNegative = false;
+    if (text[0] === '+' || text[0] === '-') {
+      isNegative = text[0] === '-';
+      text = text.slice(1);
+      if (!text) throw new ConversionError('EMPTY_INPUT', '符号后面还需要数字。', 'input');
+    }
+
+    for (const char of text) {
+      if (char === '+' || char === '-') {
+        throw new ConversionError(
+          'INVALID_SIGN_POSITION',
+          '正负号只能出现在最前面，且只能有一个。',
+          'input'
+        );
+      }
+    }
+
+    if ((text.match(/\./g) || []).length > 1) {
+      throw new ConversionError('MULTIPLE_POINTS', '小数点最多只能出现一次。', 'input');
+    }
+
+    for (const char of text) {
+      if (char !== '.' && !DIGITS.includes(char)) {
+        throw new ConversionError(
+          'INVALID_CHARACTER',
+          '只能输入数字 0–9、字母 A–F、一个小数点和可选的前置正负号。',
+          'input'
+        );
+      }
+    }
+
+    const digitsOnly = text.replace(/\./g, '');
+    if (!digitsOnly) throw new ConversionError('EMPTY_INPUT', '请输入至少一位数字。', 'input');
+    if (digitsOnly.length > MAX_INPUT_DIGITS) {
+      throw new ConversionError(
+        'TOO_MANY_DIGITS',
+        `输入的数字位数不能超过 ${MAX_INPUT_DIGITS} 位（不含小数点与符号）。`,
+        'input'
+      );
+    }
+
+    const dot = text.indexOf('.');
+    let integerText = dot >= 0 ? text.slice(0, dot) : text;
+    const fractionalText = dot >= 0 ? text.slice(dot + 1) : '';
+    integerText = integerText || '0';
+
+    for (const char of digitsOnly) {
+      if (DIGITS.indexOf(char) >= base) {
+        throw new ConversionError(
+          'INVALID_DIGIT',
+          `数字“${char}”在 ${base} 进制中无效；该进制可用的最大数字是 ${DIGITS[base - 1]}。`,
+          'input'
+        );
+      }
+    }
+
+    let integerValue = 0n;
+    for (const char of integerText) {
+      integerValue = integerValue * BigInt(base) + BigInt(DIGITS.indexOf(char));
+    }
+
+    let fraction = new Frac(0n, 1n);
+    if (fractionalText.length > 0) {
+      let numerator = 0n;
+      for (const char of fractionalText) {
+        numerator = numerator * BigInt(base) + BigInt(DIGITS.indexOf(char));
+      }
+      fraction = new Frac(numerator, BigInt(base) ** BigInt(fractionalText.length));
+    }
+
+    const normalizedInteger = integerText.split('').map((c) => DIGITS.indexOf(c));
+    while (normalizedInteger.length > 1 && normalizedInteger[0] === 0) normalizedInteger.shift();
+    const normalizedFraction = fractionalText.split('').map((c) => DIGITS.indexOf(c));
+    while (normalizedFraction.length && normalizedFraction.at(-1) === 0) normalizedFraction.pop();
+
+    if (integerValue === 0n && fraction.isZero()) isNegative = false;
+
+    const canonical =
+      (isNegative ? '-' : '') +
+      normalizedInteger.map((d) => DIGITS[d]).join('') +
+      (normalizedFraction.length ? '.' + normalizedFraction.map((d) => DIGITS[d]).join('') : '');
+    const magnitude = Frac.fromInt(integerValue).add(fraction);
+
+    return {
+      rawInput: original,
+      canonical,
+      isNegative,
+      integerValue,
+      fraction,
+      magnitude,
+    };
+  }
+
+  function integerSteps(integerValue, targetBase) {
+    if (integerValue === 0n) {
+      const step = {
+        kind: 'integer_zero',
+        stage: 'integer',
+        title: '整数部分为 0',
+        expression: '整数部分 0 → 直接写作 0',
+        explanation: '整数部分为 0，不需要继续除基，直接记为 0。',
+        meta: { digit: '0', digitValue: 0, power: 0 },
+      };
+      return { steps: [step], digits: ['0'] };
+    }
+
+    const steps = [];
+    const remainders = [];
+    let current = integerValue;
+    let power = 0;
+    while (current > 0n) {
+      const quotient = current / BigInt(targetBase);
+      const remainder = current % BigInt(targetBase);
+      const digit = DIGITS[Number(remainder)];
+      const digitNote = remainder >= 10n ? `（${digit}）` : '';
+      steps.push({
+        kind: 'integer_division',
+        stage: 'integer',
+        title: `第 ${power + 1} 次除基`,
+        expression: `${current} ÷ ${targetBase} = ${quotient} …… 余 ${remainder}${digitNote}`,
+        explanation: `余数 ${remainder}（数字 ${digit}）是整数部分从低到高的第 ${power + 1} 位，对应位权 ${targetBase}^${power}。全部除完后，余数要从下往上读取。`,
+        meta: {
+          dividend: current,
+          divisor: targetBase,
+          quotient,
+          remainder: Number(remainder),
+          digit,
+          digitValue: Number(remainder),
+          power,
+        },
+      });
+      remainders.push(digit);
+      current = quotient;
+      power += 1;
+    }
+    return { steps, digits: remainders.reverse() };
+  }
+
+  function fractionSteps(fraction, targetBase, maxPrecision) {
+    const steps = [];
+    const digits = [];
+    let current = fraction;
+    let position = 0;
+
+    while (!current.isZero() && position < maxPrecision) {
+      const before = current;
+      const product = before.mul(Frac.fromInt(targetBase));
+      const integerPart = product.n / product.d;
+      const digit = DIGITS[Number(integerPart)];
+      const nextFraction = product.sub(Frac.fromInt(integerPart));
+      position += 1;
+      const reachedLimit = position === maxPrecision && !nextFraction.isZero();
+      const digitNote = integerPart >= 10n ? `（${digit}）` : '';
+      let explanation;
+      if (nextFraction.isZero()) {
+        explanation = `取整数部分 ${integerPart}（记作 ${digit}）作为小数点后第 ${position} 位；余下的小数部分为 0，小数部分到此结束。`;
+      } else if (reachedLimit) {
+        explanation = `取整数部分 ${integerPart}（记作 ${digit}）作为小数点后第 ${position} 位；已达到最大精度 ${maxPrecision} 位，余下的小数部分不为 0，结果在此截断。`;
+      } else {
+        explanation = `取整数部分 ${integerPart}（记作 ${digit}）作为小数点后第 ${position} 位；余下的小数部分继续乘 ${targetBase}。`;
+      }
+      steps.push({
+        kind: 'fraction_multiply',
+        stage: 'fraction',
+        title: `小数点后第 ${position} 位`,
+        expression: `${formatFraction(before)} × ${targetBase} = ${formatFraction(product)} → 取整 ${integerPart}${digitNote}，余下 ${formatFraction(nextFraction)}`,
+        explanation,
+        meta: {
+          before,
+          product,
+          digitValue: Number(integerPart),
+          digit,
+          nextFraction,
+          position,
+          reachedLimit,
+        },
+      });
+      digits.push(digit);
+      current = nextFraction;
+    }
+
+    return { steps, digits, remainingFraction: current, truncated: !current.isZero() };
+  }
+
+  function verificationSteps(integerDigits, fractionalDigits, targetBase, magnitude, isNegative, truncated) {
+    const steps = [];
+    let accumulated = new Frac(0n, 1n);
+    let serial = 0;
+
+    integerDigits.forEach((digit, index) => {
+      const exponent = integerDigits.length - 1 - index;
+      const value = Frac.fromInt(BigInt(DIGITS.indexOf(digit)) * BigInt(targetBase) ** BigInt(exponent));
+      accumulated = accumulated.add(value);
+      serial += 1;
+      steps.push({
+        kind: 'verify_term',
+        stage: 'verify',
+        title: `位权项 ${serial}`,
+        expression: `${digit} × ${targetBase}^${exponent} = ${formatFraction(value)}`,
+        explanation: `整数部分第 ${index + 1} 位是 ${digit}，位权为 ${targetBase}^${exponent}，这一位的贡献是 ${formatFraction(value)}。`,
+        meta: {
+          digit,
+          digitValue: DIGITS.indexOf(digit),
+          exponent,
+          value,
+          accumulated,
+          part: 'integer',
+        },
+      });
+    });
+
+    fractionalDigits.forEach((digit, index) => {
+      const exponent = -(index + 1);
+      const value = new Frac(BigInt(DIGITS.indexOf(digit)), BigInt(targetBase) ** BigInt(index + 1));
+      accumulated = accumulated.add(value);
+      serial += 1;
+      steps.push({
+        kind: 'verify_term',
+        stage: 'verify',
+        title: `位权项 ${serial}`,
+        expression: `${digit} × ${targetBase}^${exponent} = ${formatFraction(value)}`,
+        explanation: `小数部分第 ${index + 1} 位是 ${digit}，位权为 ${targetBase}^${exponent}，这一位的贡献是 ${formatFraction(value)}。`,
+        meta: {
+          digit,
+          digitValue: DIGITS.indexOf(digit),
+          exponent,
+          value,
+          accumulated,
+          part: 'fraction',
+        },
+      });
+    });
+
+    const total = steps.reduce((sum, step) => sum.add(step.meta.value), new Frac(0n, 1n));
+    const difference = magnitude.sub(total).abs();
+    const exact = !truncated;
+    const expression = `${steps.map((step) => formatFraction(step.meta.value)).join(' + ')} = ${formatFraction(total)}`;
+    let explanation;
+    if (truncated) {
+      explanation = `按权展开得到 ${formatFraction(total)}，与原数绝对值 ${formatFraction(magnitude)} 相差 ${formatFraction(difference)}；因为小数位数达到上限，当前结果被截断，只是近似值。`;
+    } else {
+      explanation = `所有位权项相加得到 ${formatFraction(total)}，与原数绝对值 ${formatFraction(magnitude)} 一致，验算通过。`;
+    }
+    if (isNegative) explanation += '原数为负，转换结果已保留负号。';
+
+    steps.push({
+      kind: 'verify_sum',
+      stage: 'verify',
+      title: '求和验算',
+      expression,
+      explanation,
+      meta: {
+        total,
+        originalMagnitude: magnitude,
+        difference,
+        exact,
+        truncated,
+      },
+    });
+    return steps;
+  }
+
+  function convert(raw, sourceBase, targetBase, maxPrecision = DEFAULT_PRECISION) {
+    sourceBase = checkBase(sourceBase, 'source_base');
+    targetBase = checkBase(targetBase, 'target_base');
+    maxPrecision = checkPrecision(maxPrecision);
+    const parsed = parseNumber(raw, sourceBase);
+
+    const integerPart = integerSteps(parsed.integerValue, targetBase);
+    let fractionalPart;
+    if (parsed.fraction.isZero()) {
+      fractionalPart = { steps: [], digits: [], remainingFraction: new Frac(0n, 1n), truncated: false };
+    } else {
+      fractionalPart = fractionSteps(parsed.fraction, targetBase, maxPrecision);
+    }
+
+    let resultText = integerPart.digits.join('');
+    if (fractionalPart.digits.length) resultText += '.' + fractionalPart.digits.join('');
+    if (parsed.isNegative) resultText = '-' + resultText;
+
+    const verifySteps = verificationSteps(
+      integerPart.digits,
+      fractionalPart.digits,
+      targetBase,
+      parsed.magnitude,
+      parsed.isNegative,
+      fractionalPart.truncated
+    );
+    const steps = integerPart.steps.concat(fractionalPart.steps, verifySteps);
+    const displayResult = (fractionalPart.truncated ? '≈ ' : '') + resultText;
+
+    return {
+      rawInput: parsed.rawInput,
+      normalizedInput: parsed.canonical,
+      sourceBase,
+      targetBase,
+      maxPrecision,
+      isNegative: parsed.isNegative,
+      integerDigits: integerPart.digits,
+      fractionalDigits: fractionalPart.digits,
+      integerSteps: integerPart.steps,
+      fractionSteps: fractionalPart.steps,
+      verificationSteps: verifySteps,
+      steps,
+      truncated: fractionalPart.truncated,
+      result: resultText,
+      displayResult,
+      magnitude: parsed.magnitude,
+    };
+  }
+
+  return {
+    DIGITS,
+    MIN_BASE,
+    MAX_BASE,
+    MAX_INPUT_DIGITS,
+    MIN_PRECISION,
+    MAX_PRECISION_LIMIT,
+    DEFAULT_PRECISION,
+    Frac,
+    ConversionError,
+    formatFraction,
+    parseNumber,
+    convert,
+  };
+});
+
+  </script>
+  <script>
+/*
+ * Radix Report 2.0 - Markdown export and shareable-link helpers.
+ * Pure functions shared by the browser app and Node tests; no DOM access.
+ */
+(function (root, factory) {
+  const core = root.RadixCore || (typeof require === 'function' ? require('./core.js') : null);
+  const api = factory(core);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.RadixReport = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (core) {
+  'use strict';
+
+  const REPORT_VERSION = '2.0';
+  const SHARE_VERSION = '1';
+
+  function formatFraction(value) {
+    if (!core || typeof core.formatFraction !== 'function') {
+      throw new Error('RadixCore.formatFraction is required');
+    }
+    return core.formatFraction(value);
+  }
+
+  function escapeTable(text) {
+    return String(text).trim().replace(/\s+/g, ' ').replace(/\|/g, '\\|');
+  }
+
+  function reportFileName(result) {
+    return `radix-report-${result.normalizedInput.replace(/[^0-9A-Fa-f.+-]/g, '_')}-${result.sourceBase}to${result.targetBase}.md`;
+  }
+
+  function toMarkdown(result) {
+    if (!result) throw new Error('a conversion result is required');
+    const summary = result.verificationSteps[result.verificationSteps.length - 1];
+    const status = result.truncated
+      ? '≈ 近似结果（达到精度上限后截断）'
+      : '✓ 精确结果';
+    const lines = [
+      '# 进位制转换演算报告',
+      '',
+      `> 由 Radix Lab Web ${REPORT_VERSION} 自动生成 · 全过程使用精确有理数演算`,
+      '',
+      '## 结果摘要',
+      '',
+      '| 项目 | 内容 |',
+      '| --- | --- |',
+      `| 原始输入 | \`${escapeTable(result.rawInput)}\` |`,
+      `| 规范化输入 | \`${escapeTable(result.normalizedInput)}\` |`,
+      `| 转换方向 | ${result.sourceBase} 进制 → ${result.targetBase} 进制 |`,
+      `| 小数位数上限 | ${result.maxPrecision} 位 |`,
+      `| 转换结果 | **\`${escapeTable(result.displayResult)}\`** |`,
+      `| 结果性质 | ${status} |`,
+      `| 位数统计 | 整数 ${result.integerDigits.length} 位 · 小数 ${result.fractionalDigits.length} 位 |`,
+      `| 总步数 | ${result.steps.length} 步 |`,
+      `| 按权展开值 | ${formatFraction(summary.meta.total)} |`,
+      `| 与原数差值 | ${formatFraction(summary.meta.difference)} |`,
+      '',
+    ];
+    if (result.truncated) {
+      lines.push(
+        '> **近似提示**：小数部分在达到上限后仍有剩余，因此结果是截断近似值，不是四舍五入，也不应当作精确值。',
+        ''
+      );
+    }
+    lines.push('## 分步演算', '');
+    const groups = [
+      ['整数部分 · 除基取余', result.integerSteps],
+      ['小数部分 · 乘基取整', result.fractionSteps],
+      ['按权展开 · 验算', result.verificationSteps],
+    ];
+    let serial = 1;
+    groups.forEach(([heading, group]) => {
+      lines.push(`### ${heading}（${group.length} 步）`, '');
+      if (group.length === 0) {
+        lines.push('本题没有这一类步骤。', '');
+        return;
+      }
+      group.forEach((step) => {
+        lines.push(
+          `${serial}. **${step.title}**`,
+          '',
+          `   \`${step.expression}\``,
+          '',
+          `   ${step.explanation}`,
+          ''
+        );
+        serial += 1;
+      });
+    });
+    lines.push(
+      '## 验算结论',
+      '',
+      summary.explanation,
+      '',
+      '---',
+      '',
+      '本报告由程序依据精确演算结果生成，适合课堂展示、错题复盘与学习存档。',
+      ''
+    );
+    return lines.join('\n');
+  }
+
+  function buildShareQuery(result, index) {
+    if (!result) throw new Error('a conversion result is required');
+    const params = new URLSearchParams();
+    params.set('radix', SHARE_VERSION);
+    params.set('input', result.normalizedInput);
+    params.set('from', String(result.sourceBase));
+    params.set('to', String(result.targetBase));
+    params.set('precision', String(result.maxPrecision));
+    params.set('step', String(Math.max(0, Number.isFinite(index) ? Math.trunc(index) : 0) + 1));
+    return params.toString();
+  }
+
+  function buildShareUrl(href, result, index) {
+    const url = new URL(String(href));
+    url.hash = buildShareQuery(result, index);
+    return url.toString();
+  }
+
+  function boundedInt(value, min, max) {
+    if (!/^\d+$/.test(String(value))) return null;
+    const number = Number(value);
+    if (!Number.isSafeInteger(number) || number < min || number > max) return null;
+    return number;
+  }
+
+  function parseShareState(value) {
+    let source = String(value || '').trim();
+    if (!source) return null;
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(source)) {
+      try {
+        const url = new URL(source);
+        source = url.hash ? url.hash.slice(1) : url.search.slice(1);
+      } catch (_error) {
+        return null;
+      }
+    }
+    source = source.replace(/^[#?]+/, '');
+    const params = new URLSearchParams(source);
+    if (params.get('radix') !== SHARE_VERSION) return null;
+    const input = params.get('input');
+    const sourceBase = boundedInt(params.get('from'), 2, 16);
+    const targetBase = boundedInt(params.get('to'), 2, 16);
+    const precision = boundedInt(params.get('precision'), 1, 20);
+    const step = boundedInt(params.get('step') || '1', 1, 100000);
+    if (input === null || input.trim() === '' || sourceBase === null || targetBase === null || precision === null || step === null) {
+      return null;
+    }
+    return { input, sourceBase, targetBase, precision, step };
+  }
+
+  return {
+    REPORT_VERSION,
+    SHARE_VERSION,
+    reportFileName,
+    toMarkdown,
+    buildShareQuery,
+    buildShareUrl,
+    parseShareState,
+  };
+});
+
+  </script>
+  <script>
+(function () {
+  'use strict';
+
+  const {
+    convert,
+    formatFraction,
+    DEFAULT_PRECISION,
+    ConversionError,
+  } = window.RadixCore;
+  const {
+    toMarkdown,
+    buildShareUrl,
+    parseShareState,
+    reportFileName,
+  } = window.RadixReport;
+
+  const byId = (id) => document.getElementById(id);
+
+  const STAGE_ORDER = ['integer', 'fraction', 'verify'];
+  const STAGE_SHORT = {
+    integer: '整数 · 除基取余',
+    fraction: '小数 · 乘基取整',
+    verify: '按权展开 · 验算',
+  };
+  const STAGE_SUB = {
+    integer: '除基取余',
+    fraction: '乘基取整',
+    verify: '验算',
+  };
+  const CN_NUMBERS = {
+    2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八',
+    9: '九', 10: '十', 11: '十一', 12: '十二', 13: '十三', 14: '十四',
+    15: '十五', 16: '十六',
+  };
+  const EXAMPLES = {
+    hex_integer: { raw: '255', source: 10, target: 16, precision: DEFAULT_PRECISION },
+    binary_fraction: { raw: '10.5', source: 10, target: 2, precision: DEFAULT_PRECISION },
+    hex_fraction: { raw: 'A.8', source: 16, target: 2, precision: DEFAULT_PRECISION },
+    truncating: { raw: '0.1', source: 10, target: 2, precision: 8 },
+  };
+
+  const els = {
+    form: byId('converterForm'),
+    sourceBase: byId('sourceBase'),
+    targetBase: byId('targetBase'),
+    numberInput: byId('numberInput'),
+    precisionInput: byId('precisionInput'),
+    errorBox: byId('errorBox'),
+    errorText: byId('errorText'),
+    scopeNote: byId('scopeNote'),
+    examples: Array.from(document.querySelectorAll('.example-btn')),
+    pills: {
+      integer: document.querySelector('.stage-pill[data-stage="integer"]'),
+      fraction: document.querySelector('.stage-pill[data-stage="fraction"]'),
+      verify: document.querySelector('.stage-pill[data-stage="verify"]'),
+    },
+    pillSubs: {
+      integer: byId('pillSubInteger'),
+      fraction: byId('pillSubFraction'),
+      verify: byId('pillSubVerify'),
+    },
+    stepCounter: byId('stepCounter'),
+    progressPercent: byId('progressPercent'),
+    progressTrack: byId('progressTrack'),
+    progressFill: byId('progressFill'),
+    formulaPanel: byId('formulaPanel'),
+    stepTitle: byId('stepTitle'),
+    stageBadge: byId('stageBadge'),
+    expression: byId('expression'),
+    explanation: byId('explanation'),
+    board: byId('board'),
+    prevButton: byId('prevButton'),
+    nextButton: byId('nextButton'),
+    playButton: byId('playButton'),
+    playIcon: byId('playIcon'),
+    playLabel: byId('playLabel'),
+    resetButton: byId('resetButton'),
+    resultValue: byId('resultValue'),
+    truncatedBadge: byId('truncatedBadge'),
+    truncatedText: byId('truncatedText'),
+    directionText: byId('directionText'),
+    integerCount: byId('integerCount'),
+    fractionCount: byId('fractionCount'),
+    totalSteps: byId('totalSteps'),
+    verifyPanel: byId('verifyPanel'),
+    verifyStatus: byId('verifyStatus'),
+    verifyDetail: byId('verifyDetail'),
+    copyResultButton: byId('copyResultButton'),
+    copyReportButton: byId('copyReportButton'),
+    exportReportButton: byId('exportReportButton'),
+    shareButton: byId('shareButton'),
+    actionStatus: byId('actionStatus'),
+  };
+
+  const state = {
+    result: null,
+    index: 0,
+    playing: false,
+    timer: null,
+  };
+
+  function baseName(base) {
+    const special = { 2: '二进制', 8: '八进制', 10: '十进制', 16: '十六进制' };
+    return special[base] || `${CN_NUMBERS[base] || base}进制`;
+  }
+
+  function baseLabel(base) {
+    return `${base} · ${baseName(base)}`;
+  }
+
+  function displayExpression(expression) {
+    if (expression.includes(' → 取整')) {
+      return expression.replace(' → 取整', '\n→ 取整');
+    }
+    if (expression.includes(' + ') && Array.from(expression).length > 24 && expression.includes(' = ')) {
+      const index = expression.lastIndexOf(' = ');
+      return expression.slice(0, index) + '\n= ' + expression.slice(index + 3);
+    }
+    return expression;
+  }
+
+  function populateBases() {
+    const fill = (select) => {
+      for (let base = 2; base <= 16; base += 1) {
+        const option = document.createElement('option');
+        option.value = String(base);
+        option.textContent = baseLabel(base);
+        select.appendChild(option);
+      }
+    };
+    fill(els.sourceBase);
+    fill(els.targetBase);
+    els.sourceBase.value = '10';
+    els.targetBase.value = '2';
+  }
+
+  function setPlayButton(playing) {
+    state.playing = playing;
+    els.playIcon.textContent = playing ? 'Ⅱ' : '▶';
+    els.playLabel.textContent = playing ? '暂停' : '自动播放';
+    els.playButton.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    els.playButton.title = playing ? '暂停（空格）' : '自动播放（空格）';
+  }
+
+  function stopPlayback() {
+    if (state.timer !== null) {
+      window.clearTimeout(state.timer);
+      state.timer = null;
+    }
+    setPlayButton(false);
+  }
+
+  function scheduleTick() {
+    state.timer = window.setTimeout(playTick, 950);
+  }
+
+  function playTick() {
+    state.timer = null;
+    if (!state.playing || !state.result) return;
+    if (state.index < state.result.steps.length - 1) {
+      state.index += 1;
+      renderStep();
+      if (state.index === state.result.steps.length - 1) {
+        stopPlayback();
+        return;
+      }
+      scheduleTick();
+    } else {
+      stopPlayback();
+    }
+  }
+
+  function togglePlay() {
+    if (!state.result) return;
+    if (state.playing) {
+      stopPlayback();
+      return;
+    }
+    if (state.index === state.result.steps.length - 1) {
+      state.index = 0;
+      renderStep();
+    }
+    setPlayButton(true);
+    scheduleTick();
+  }
+
+  function updateControls() {
+    const result = state.result;
+    const toolButtons = [
+      els.copyResultButton,
+      els.copyReportButton,
+      els.exportReportButton,
+      els.shareButton,
+    ];
+    if (!result) {
+      els.prevButton.disabled = true;
+      els.nextButton.disabled = true;
+      els.playButton.disabled = true;
+      els.resetButton.disabled = true;
+      toolButtons.forEach((button) => { button.disabled = true; });
+      return;
+    }
+    const last = result.steps.length - 1;
+    els.prevButton.disabled = state.index === 0;
+    els.nextButton.disabled = state.index === last;
+    els.playButton.disabled = false;
+    els.resetButton.disabled = false;
+    toolButtons.forEach((button) => { button.disabled = false; });
+  }
+
+  function updateStageStrip(result, activeStage) {
+    const counts = result
+      ? {
+          integer: result.integerSteps.length,
+          fraction: result.fractionSteps.length,
+          verify: result.verificationSteps.length,
+        }
+      : null;
+    STAGE_ORDER.forEach((stage) => {
+      const pill = els.pills[stage];
+      const sub = els.pillSubs[stage];
+      if (counts) {
+        sub.textContent = `${STAGE_SUB[stage]} · ${counts[stage]} 步`;
+        pill.disabled = counts[stage] === 0;
+      } else {
+        sub.textContent = STAGE_SUB[stage];
+        pill.disabled = true;
+      }
+      const active = activeStage === stage;
+      pill.classList.toggle('active', active);
+      pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) pill.setAttribute('aria-current', 'step');
+      else pill.removeAttribute('aria-current');
+    });
+  }
+
+  function setResultFont(text) {
+    const length = Array.from(text).length;
+    let size = 'size-xl';
+    if (length > 22) size = 'size-xs';
+    else if (length > 15) size = 'size-sm';
+    else if (length > 11) size = 'size-md';
+    else if (length > 8) size = 'size-lg';
+    els.resultValue.className = `result-value ${size}`;
+  }
+
+  function setVerifyPanel(kind, status, detail) {
+    els.verifyPanel.dataset.state = kind;
+    els.verifyStatus.textContent = status;
+    els.verifyDetail.textContent = detail;
+  }
+
+  function setActionStatus(text, kind = 'info') {
+    els.actionStatus.textContent = text;
+    els.actionStatus.dataset.kind = kind;
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_error) {
+        // Fall through to the legacy path for file:// pages without clipboard permission.
+      }
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (_error) {
+      copied = false;
+    }
+    area.remove();
+    return copied;
+  }
+
+  function syncAddressBar(url) {
+    try {
+      const hash = new URL(url).hash;
+      window.history.replaceState(null, '', hash);
+      return true;
+    } catch (_error) {
+      try {
+        window.location.hash = new URL(url).hash;
+        return true;
+      } catch (_fallbackError) {
+        return false;
+      }
+    }
+  }
+
+  async function copyCurrentResult() {
+    const result = state.result;
+    if (!result) return false;
+    const copied = await copyText(result.displayResult);
+    if (copied) {
+      setActionStatus(`已复制转换结果：${result.displayResult}`, 'ok');
+    } else {
+      setActionStatus('复制失败：请手动选中结果文本后复制。', 'error');
+    }
+    return copied;
+  }
+
+  async function copyCurrentReport() {
+    const result = state.result;
+    if (!result) return false;
+    const copied = await copyText(toMarkdown(result));
+    if (copied) {
+      setActionStatus(`已复制完整 Markdown 报告（共 ${result.steps.length} 步）。`, 'ok');
+    } else {
+      setActionStatus('复制失败：请改用“导出报告”下载 Markdown 文件。', 'error');
+    }
+    return copied;
+  }
+
+  function exportCurrentReport() {
+    const result = state.result;
+    if (!result) return false;
+    try {
+      const blob = new Blob([toMarkdown(result)], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = reportFileName(result);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setActionStatus(`已导出 ${link.download || reportFileName(result)}，请查看浏览器下载。`, 'ok');
+      return true;
+    } catch (_error) {
+      setActionStatus('导出失败：当前浏览器不允许生成本地下载。', 'error');
+      return false;
+    }
+  }
+
+  async function shareCurrentStep() {
+    const result = state.result;
+    if (!result) return false;
+    let url;
+    try {
+      url = buildShareUrl(window.location.href, result, state.index);
+    } catch (_error) {
+      setActionStatus('生成分享链接失败。', 'error');
+      return false;
+    }
+    const copied = await copyText(url);
+    syncAddressBar(url);
+    if (copied) {
+      setActionStatus(`已复制第 ${state.index + 1} / ${result.steps.length} 步的分享链接。`, 'ok');
+    } else {
+      setActionStatus('已把当前步骤写入地址栏，请手动复制地址分享。', 'info');
+    }
+    return copied;
+  }
+
+  function renderResultSummary(result) {
+    els.resultValue.textContent = result.displayResult;
+    setResultFont(result.displayResult);
+    els.directionText.textContent = `${baseLabel(result.sourceBase)} ${result.normalizedInput}   →   ${baseName(result.targetBase)}`;
+    els.integerCount.textContent = String(result.integerDigits.length);
+    els.fractionCount.textContent = String(result.fractionalDigits.length);
+    els.totalSteps.textContent = String(result.steps.length);
+
+    if (result.truncated) {
+      els.truncatedText.textContent = `近似结果：小数位达到上限 ${result.maxPrecision} 位`;
+      els.truncatedBadge.hidden = false;
+    } else {
+      els.truncatedBadge.hidden = true;
+    }
+
+    const summary = result.verificationSteps[result.verificationSteps.length - 1];
+    const total = formatFraction(summary.meta.total);
+    const magnitude = formatFraction(result.magnitude);
+    if (summary.meta.exact) {
+      let detail = `与原数精确一致：按权展开求和 = ${total}，等于原数绝对值 ${magnitude}。`;
+      if (result.isNegative) detail += '结果已保留负号。';
+      setVerifyPanel('ok', '✓ 验算通过', detail);
+    } else {
+      const difference = formatFraction(summary.meta.difference);
+      let detail = `达到精度上限：按权展开求和 = ${total}，与原数绝对值 ${magnitude} 相差 ${difference}。`;
+      if (result.isNegative) detail += '结果已保留负号。';
+      setVerifyPanel('approx', '≈ 近似结果', detail);
+    }
+  }
+
+  function appendBoardTitle(text) {
+    const title = document.createElement('div');
+    title.className = 'board-title';
+    title.textContent = text;
+    els.board.appendChild(title);
+  }
+
+  function appendBoardHint(text, strong = false) {
+    const hint = document.createElement('p');
+    hint.className = strong ? 'board-hint strong' : 'board-hint';
+    hint.textContent = text;
+    els.board.appendChild(hint);
+  }
+
+  function appendDigitChips(digits) {
+    const grid = document.createElement('div');
+    grid.className = 'chip-grid';
+    digits.forEach((digit, index) => {
+      const chip = document.createElement('span');
+      chip.className = index === digits.length - 1 ? 'digit-chip active' : 'digit-chip';
+      chip.textContent = digit;
+      grid.appendChild(chip);
+    });
+    els.board.appendChild(grid);
+  }
+
+  function appendVerifyTotal(labelText, valueText) {
+    const box = document.createElement('div');
+    box.className = 'verify-total-box';
+    const label = document.createElement('p');
+    label.className = 'verify-total-label';
+    label.textContent = labelText;
+    const value = document.createElement('p');
+    value.className = 'verify-total-value';
+    value.textContent = valueText;
+    box.append(label, value);
+    els.board.appendChild(box);
+  }
+
+  function renderEmptyBoard(titleText, descText) {
+    els.board.replaceChildren();
+    els.board.dataset.stage = 'neutral';
+    const box = document.createElement('div');
+    box.className = 'empty-board';
+    const title = document.createElement('p');
+    title.className = 'empty-board-title';
+    title.textContent = titleText;
+    const desc = document.createElement('p');
+    desc.className = 'empty-board-desc';
+    desc.textContent = descText;
+    box.append(title, desc);
+    els.board.appendChild(box);
+  }
+
+  function localStepIndex(result, index) {
+    let cursor = index;
+    if (cursor < result.integerSteps.length) return cursor;
+    cursor -= result.integerSteps.length;
+    if (cursor < result.fractionSteps.length) return cursor;
+    return cursor - result.fractionSteps.length;
+  }
+
+  function renderBoard(result, step, localIndex) {
+    els.board.replaceChildren();
+    const stage = step.stage;
+    els.board.dataset.stage = stage;
+
+    if (stage === 'integer') {
+      const digits = result.integerSteps
+        .slice(0, localIndex + 1)
+        .map((item) => item.meta.digit);
+      appendBoardTitle(`${step.title}  ·  余数暂存（从低到高）`);
+      appendDigitChips(digits);
+      const complete = localIndex === result.integerSteps.length - 1;
+      appendBoardHint(
+        complete
+          ? `整数部分读取完成：${result.integerDigits.join('')}`
+          : '从下往上读取：全部除完后，把余数从右向左逆序排列。',
+        complete
+      );
+      return;
+    }
+
+    if (stage === 'fraction') {
+      const digits = result.fractionSteps
+        .slice(0, localIndex + 1)
+        .map((item) => item.meta.digit);
+      appendBoardTitle(`${step.title}  ·  小数位暂存（从左到右）`);
+      appendDigitChips(digits);
+      let tail = '按产生顺序从左向右排列；每一位都是上一步乘积的整数部分。';
+      if (localIndex === result.fractionSteps.length - 1) {
+        tail = result.truncated
+          ? '已达精度上限：小数位到此截断，因此最终结果只是近似值。'
+          : '余下小数部分为 0：小数部分读取完成，结果为精确值。';
+      }
+      appendBoardHint(tail);
+      return;
+    }
+
+    appendBoardTitle('按权展开  ·  位权项累计');
+    if (step.kind === 'verify_sum') {
+      appendVerifyTotal('最终合计', formatFraction(step.meta.total));
+      appendBoardHint(
+        step.meta.truncated
+          ? '各位贡献相加得到当前结果的按权展开值；截断近似时它与原数会有差值。'
+          : '各位贡献相加的结果就是验算值；它应与原数的绝对值一致。'
+      );
+    } else {
+      appendVerifyTotal(`累计到“${step.title}”`, formatFraction(step.meta.accumulated));
+      appendBoardHint(`当前项：${step.expression}`);
+    }
+  }
+
+  function renderStep() {
+    const result = state.result;
+    if (!result) return;
+    const step = result.steps[state.index];
+    const total = result.steps.length;
+    const percent = Math.round(((state.index + 1) / total) * 100);
+
+    els.stepCounter.textContent = `第 ${state.index + 1} / ${total} 步`;
+    els.progressPercent.textContent = `${percent}%`;
+    els.progressFill.style.width = `${percent}%`;
+    els.progressTrack.setAttribute('aria-valuenow', String(percent));
+    els.progressTrack.setAttribute('aria-valuetext', `第 ${state.index + 1} / ${total} 步`);
+
+    els.stepTitle.textContent = step.title;
+    els.stageBadge.textContent = STAGE_SHORT[step.stage];
+    els.expression.textContent = displayExpression(step.expression);
+    els.explanation.textContent = step.explanation;
+    els.formulaPanel.dataset.stage = step.stage;
+    els.formulaPanel.classList.remove('animate');
+    void els.formulaPanel.offsetWidth;
+    els.formulaPanel.classList.add('animate');
+
+    updateStageStrip(result, step.stage);
+    renderBoard(result, step, localStepIndex(result, state.index));
+    updateControls();
+  }
+
+  function convertNow() {
+    stopPlayback();
+    const raw = els.numberInput.value;
+    const sourceBase = Number(els.sourceBase.value);
+    const targetBase = Number(els.targetBase.value);
+    const precisionText = els.precisionInput.value.trim();
+    const precision = /^[+-]?\d+$/.test(precisionText) ? Number(precisionText) : precisionText;
+
+    let result;
+    try {
+      result = convert(raw, sourceBase, targetBase, precision);
+    } catch (error) {
+      if (error instanceof ConversionError) {
+        showError(error);
+        return false;
+      }
+      showError({ message: '转换时发生未知错误，请检查输入后重试。' });
+      return false;
+    }
+
+    state.result = result;
+    state.index = 0;
+    els.errorBox.hidden = true;
+    els.errorText.textContent = '';
+    els.scopeNote.hidden = false;
+    els.numberInput.setAttribute('aria-invalid', 'false');
+    setActionStatus('');
+    renderResultSummary(result);
+    renderStep();
+    return true;
+  }
+
+  function showError(error) {
+    state.result = null;
+    state.index = 0;
+    els.errorText.textContent = error.message;
+    els.errorBox.hidden = false;
+    els.scopeNote.hidden = true;
+    els.numberInput.setAttribute('aria-invalid', 'true');
+    setActionStatus('');
+
+    els.resultValue.textContent = '—';
+    setResultFont('—');
+    els.truncatedBadge.hidden = true;
+    els.directionText.textContent = '—';
+    els.integerCount.textContent = '—';
+    els.fractionCount.textContent = '—';
+    els.totalSteps.textContent = '—';
+    setVerifyPanel('idle', '等待有效转换', '输入通过校验后，这里会显示按权展开的验算结论。');
+    setActionStatus('');
+
+    els.stepCounter.textContent = '等待输入';
+    els.progressPercent.textContent = '0%';
+    els.progressFill.style.width = '0%';
+    els.progressTrack.setAttribute('aria-valuenow', '0');
+
+    els.formulaPanel.dataset.stage = 'neutral';
+    els.stepTitle.textContent = '请修正左侧输入';
+    els.stageBadge.textContent = '输入有误';
+    els.expression.textContent = '输入校验未通过';
+    els.explanation.textContent = error.message;
+    updateStageStrip(null, null);
+    renderEmptyBoard('演示轨迹会显示在这里', '修正输入后点击“开始演示”，即可重新生成步骤。');
+    updateControls();
+  }
+
+  function renderIdle() {
+    state.result = null;
+    state.index = 0;
+    els.resultValue.textContent = '—';
+    setResultFont('—');
+    els.truncatedBadge.hidden = true;
+    els.directionText.textContent = '—';
+    els.integerCount.textContent = '—';
+    els.fractionCount.textContent = '—';
+    els.totalSteps.textContent = '—';
+    setVerifyPanel('idle', '等待有效转换', '输入通过校验后，这里会显示按权展开的验算结论。');
+    setActionStatus('');
+    els.stepCounter.textContent = '等待输入';
+    els.progressPercent.textContent = '0%';
+    els.progressFill.style.width = '0%';
+    els.progressTrack.setAttribute('aria-valuenow', '0');
+    els.formulaPanel.dataset.stage = 'neutral';
+    els.stepTitle.textContent = '等待输入';
+    els.stageBadge.textContent = '步骤演示';
+    els.expression.textContent = '输入一个数，点击“开始演示”';
+    els.explanation.textContent = '支持整数、小数、负数，以及含 A–F 的 11–16 进制数字。';
+    updateStageStrip(null, null);
+    renderEmptyBoard('演示轨迹会显示在这里', '余数收集、小数位提取和位权累计会随步骤展开。');
+    updateControls();
+  }
+
+  function clearInput() {
+    stopPlayback();
+    els.numberInput.value = '';
+    els.errorBox.hidden = true;
+    els.errorText.textContent = '';
+    els.scopeNote.hidden = false;
+    els.numberInput.setAttribute('aria-invalid', 'false');
+    renderIdle();
+    els.numberInput.focus();
+  }
+
+  function loadExample(key) {
+    const item = EXAMPLES[key];
+    if (!item) return;
+    els.numberInput.value = item.raw;
+    els.sourceBase.value = String(item.source);
+    els.targetBase.value = String(item.target);
+    els.precisionInput.value = String(item.precision);
+    convertNow();
+  }
+
+  function goNext() {
+    if (!state.result) return false;
+    stopPlayback();
+    if (state.index < state.result.steps.length - 1) {
+      state.index += 1;
+      renderStep();
+      return true;
+    }
+    return false;
+  }
+
+  function goPrevious() {
+    if (!state.result) return false;
+    stopPlayback();
+    if (state.index > 0) {
+      state.index -= 1;
+      renderStep();
+      return true;
+    }
+    return false;
+  }
+
+  function goFirst() {
+    if (!state.result) return false;
+    stopPlayback();
+    const moved = state.index !== 0;
+    state.index = 0;
+    if (moved) renderStep();
+    return moved;
+  }
+
+  function goLast() {
+    if (!state.result) return false;
+    stopPlayback();
+    const last = state.result.steps.length - 1;
+    const moved = state.index !== last;
+    state.index = last;
+    if (moved) renderStep();
+    return moved;
+  }
+
+  function resetSteps() {
+    if (!state.result) return false;
+    stopPlayback();
+    const moved = state.index !== 0;
+    state.index = 0;
+    if (moved) renderStep();
+    return moved;
+  }
+
+  function jumpToStage(stage) {
+    if (!state.result) return false;
+    const index = state.result.steps.findIndex((item) => item.stage === stage);
+    if (index < 0) return false;
+    stopPlayback();
+    state.index = index;
+    renderStep();
+    return true;
+  }
+
+  function bindEvents() {
+    els.form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      convertNow();
+    });
+    [els.sourceBase, els.targetBase].forEach((select) => {
+      select.addEventListener('change', () => {
+        if (els.numberInput.value.trim() !== '') convertNow();
+      });
+    });
+    els.precisionInput.addEventListener('change', () => {
+      if (els.numberInput.value.trim() !== '') convertNow();
+    });
+    byId('clearButton').addEventListener('click', clearInput);
+    els.examples.forEach((button) => {
+      button.addEventListener('click', () => loadExample(button.dataset.example));
+    });
+    els.prevButton.addEventListener('click', goPrevious);
+    els.nextButton.addEventListener('click', goNext);
+    els.playButton.addEventListener('click', togglePlay);
+    els.resetButton.addEventListener('click', resetSteps);
+    els.copyResultButton.addEventListener('click', copyCurrentResult);
+    els.copyReportButton.addEventListener('click', copyCurrentReport);
+    els.exportReportButton.addEventListener('click', exportCurrentReport);
+    els.shareButton.addEventListener('click', shareCurrentStep);
+    STAGE_ORDER.forEach((stage) => {
+      els.pills[stage].addEventListener('click', () => jumpToStage(stage));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const target = event.target;
+      const tag = target && target.tagName ? target.tagName : '';
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goPrevious();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goNext();
+      } else if (event.key === ' ' || event.code === 'Space') {
+        if (target && target.closest && target.closest('button')) return;
+        event.preventDefault();
+        togglePlay();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        goFirst();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        goLast();
+      }
+    });
+  }
+
+  function restoreFromLocation() {
+    const shared = parseShareState(window.location.hash || window.location.search);
+    if (!shared) return false;
+    els.numberInput.value = shared.input;
+    els.sourceBase.value = String(shared.sourceBase);
+    els.targetBase.value = String(shared.targetBase);
+    els.precisionInput.value = String(shared.precision);
+    if (!convertNow()) return false;
+    if (shared.step > 1 && state.result) {
+      state.index = Math.min(shared.step - 1, state.result.steps.length - 1);
+      renderStep();
+      setActionStatus(`已从分享链接恢复到第 ${state.index + 1} / ${state.result.steps.length} 步。`, 'info');
+    }
+    return true;
+  }
+
+  function init() {
+    populateBases();
+    bindEvents();
+    if (!restoreFromLocation()) loadExample('binary_fraction');
+  }
+
+  // Small public hook for browser-console inspection and automated checks.
+  window.RadixDemo = Object.freeze({
+    loadExample,
+    convertNow,
+    clearInput,
+    goNext,
+    goPrevious,
+    goFirst,
+    goLast,
+    resetSteps,
+    togglePlay,
+    jumpToStage,
+    copyCurrentResult,
+    copyCurrentReport,
+    exportCurrentReport,
+    shareCurrentStep,
+    getState() {
+      return {
+        index: state.index,
+        playing: state.playing,
+        result: state.result ? state.result.result : null,
+        displayResult: state.result ? state.result.displayResult : null,
+        totalSteps: state.result ? state.result.steps.length : 0,
+        status: els.actionStatus ? els.actionStatus.textContent : '',
+      };
+    },
+  });
+
+  init();
+})();
+
+  </script>
+</body>
+</html>
